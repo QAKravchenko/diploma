@@ -1,5 +1,10 @@
 # Dojo LMS Lite — Playwright E2E Project (`dojo.lms.e2e`)
 
+[![Playwright E2E Tests](https://github.com/QAKravchenko/diploma/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/QAKravchenko/diploma/actions/workflows/playwright.yml)
+[![Latest Test Report](https://img.shields.io/badge/test%20report-latest-2EAD33)](https://qakravchenko.github.io/diploma/)
+
+**[Открыть последний HTML-отчёт Playwright →](https://qakravchenko.github.io/diploma/)**
+
 Проект автотестов на TypeScript + Playwright для **Dojo LMS Lite** с разделением слоёв `app/` (конфигурация, API-контроллеры, Page Objects + Locators + Texts, компоненты, утилиты) и `tests/` (фикстуры, данные, доменные E2E-спеки).
 
 ## Структура проекта
