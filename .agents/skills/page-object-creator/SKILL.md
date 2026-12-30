@@ -22,25 +22,25 @@ Read the reference templates in this skill folder before writing code:
 ## Folder Structure
 
 ```text
-pages/
+app/ui/
 ├── components/
-│   └── Header.ts              # Shared navigation header (composed into BasePage)
+│   ├── BaseComponent.ts
+│   ├── HeaderComponent/       # HeaderComponent.ts + HeaderComponentLocators.ts
+│   └── index.ts               # @components
 ├── modals/
-│   └── ConfirmDialog.ts       # Native window.confirm handler
-├── BasePage.ts                # Abstract base page: page, url, header, open(), reload(), cookie assertions
-├── SignInPage.ts
-├── SignUpPage.ts
-├── CoursesPage.ts
-├── CourseDetailPage.ts
-├── DashboardPage.ts
-├── LessonPage.ts
-├── AdminCoursesPage.ts
-└── AdminCourseDetailPage.ts
+│   ├── ConfirmDialog.ts       # Native window.confirm handler
+│   └── index.ts
+├── pages/
+│   ├── BaseLocator.ts
+│   ├── BasePage.ts            # Owns HeaderComponent, open(), reload(), cookie assertions
+│   ├── <Name>Page/            # <Name>Page.ts + <Name>PageLocators.ts + optional <Name>PageTexts.ts
+│   └── index.ts               # @pages
+└── texts.ts                   # @texts barrel re-exporting all *Texts.ts
 ```
 
 - All Page Object classes MUST be TypeScript (`.ts`) using `@playwright/test` — never `.py`.
-- Keep one `.ts` file per page directly under `pages/<Name>Page.ts` extending `BasePage`.
-- Import pages via `@pages/<Name>Page` from fixtures/external modules; inside `pages/`, use relative imports (`./BasePage`, `./components/Header`, `./modals/ConfirmDialog`).
+- Keep one folder per page under `app/ui/pages/<Name>Page/` with `<Name>Page.ts` (extends `BasePage`), `<Name>PageLocators.ts` (extends `BaseLocator`), and `<Name>PageTexts.ts` when needed.
+- Export every page from `app/ui/pages/index.ts` (`@pages`) and every `*Texts.ts` from `app/ui/texts.ts` (`@texts`). Inside `app/ui/`, import siblings directly (`./<Name>PageLocators`, `../BasePage`, `../components`, `../../modals`).
 
 ## Dependency Rules (No Import Cycles)
 
@@ -83,7 +83,7 @@ Do not extract speculative components for single-use elements.
 
 ## Mandatory Fixture Registration
 
-Every new `<Name>Page.ts` MUST be registered in `fixtures/index.ts` (camelCase fixture name: `AdminCoursesPage` → `adminCoursesPage`). Components and modals are NOT registered as fixtures — tests access them through their owning Page Object.
+Every new `<Name>Page` MUST be exported in `app/ui/pages/index.ts` AND registered in `tests/fixtures/pagesFixtures.ts` (camelCase fixture name: `AdminCoursesPage` → `adminCoursesPage`). Components and modals are NOT registered as fixtures — tests access them through their owning Page Object. ESLint forbids importing `@pages` or `@components` in `tests/e2e/**/*.spec.ts`.
 
 ## Workflow
 

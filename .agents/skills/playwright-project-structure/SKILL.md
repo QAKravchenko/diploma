@@ -17,23 +17,19 @@ description: >-
 
 ```text
 dojo.lms.e2e/
-├── api/
-│   └── LmsApiClient.ts           # API-клієнт поверх APIRequestContext (JSON + Origin)
-├── data/
-│   └── testData.ts               # Seed-акаунти, фабрики (createUniqueUser, createCourseTitle), DDT-таблиці
-├── fixtures/
-│   ├── auth.ts                   # userToLogin + кешований storageState (.auth/)
-│   ├── console.ts                # auto consoleErrors + failOnConsoleErrors / ignoredConsoleErrors
-│   └── index.ts                  # mergeTests(appTest, authTest, consoleTest) + Page Objects + courseCleanup
-├── pages/
-│   ├── components/
-│   │   └── Header.ts             # Композиційні спільні компоненти
-│   ├── modals/
-│   │   └── ConfirmDialog.ts      # Обробники діалогів і модалок
-│   ├── BasePage.ts               # Спільна базова сторінка (Header, open, reload, session cookie checks)
-│   └── <Name>Page.ts             # Однофайлові Page Objects (по 1 файлу на сторінку)
+├── app/
+│   ├── api/                      # Доменні API-контролери + фасад LmsApiClient (@api)
+│   ├── config/env.ts             # Централізована конфігурація середовища (@config)
+│   ├── ui/
+│   │   ├── components/           # BaseComponent + HeaderComponent (@components)
+│   │   ├── modals/               # ConfirmDialog
+│   │   ├── pages/                # BaseLocator, BasePage + <Name>Page/ (Page, Locators, Texts) (@pages)
+│   │   └── texts.ts              # Єдина точка експорту UI-текстів (@texts)
+│   └── utils/                    # auth/storageState.ts + random/uniqueSuffix.ts (@utils)
 ├── tests/
-│   └── <domain>.spec.ts          # Високорівневі E2E-спеки без локаторів і прямих HTTP-викликів
+│   ├── fixtures/                 # pagesFixtures, apiFixtures, authFixtures, consoleFixtures + index (@fixtures)
+│   ├── data/                     # users, courses, exercises, files + index (@data)
+│   └── e2e/<domain>/             # Доменні специфікації (*.spec.ts + *.data.ts)
 ├── specs/                        # Структуровані тест-плани (<feature>.plan.md)
 ├── docs/                         # Документація та візуальні схеми архітектури
 ├── .agents/
@@ -42,9 +38,9 @@ dojo.lms.e2e/
 ├── AGENTS.md                     # Головні правила репозиторію
 ├── .env.example                  # Шаблон змінних середовища
 ├── .prettierrc                   # Налаштування форматування
-├── eslint.config.mjs             # ESLint + TypeScript + eslint-plugin-playwright
-├── playwright.config.ts          # Конфігурація Playwright (baseURL, workers: 1, reporters)
-└── tsconfig.json                 # Strict TypeScript + path aliases (@pages/*, @api, @data, @fixtures)
+├── eslint.config.mjs             # ESLint + TypeScript + eslint-plugin-playwright + no-restricted-imports
+├── playwright.config.ts          # Конфігурація Playwright (env.BASE_URL, webServer, workers: 1)
+└── tsconfig.json                 # Strict TypeScript + 8 path aliases
 ```
 
 ## Ключові принципи шарів

@@ -1,20 +1,5 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
-
-const externalBaseURL = process.env.BASE_URL?.trim();
-const appDir = path.resolve(
-  process.cwd(),
-  process.env.APP_DIR?.trim() || "../dojo.lms.lite",
-);
-const canStartLocalApp =
-  !externalBaseURL &&
-  existsSync(path.join(appDir, "scripts", "e2e-server.mjs")) &&
-  existsSync(path.join(appDir, ".next", "standalone", "server.js"));
-
-const baseURL =
-  externalBaseURL ||
-  (canStartLocalApp ? "http://127.0.0.1:3106" : "http://localhost:3000");
+import { env } from "@config";
 
 export default defineConfig({
   testDir: "./tests",
@@ -32,8 +17,8 @@ export default defineConfig({
     ["html", { open: "never" }],
   ],
   use: {
-    baseURL,
-    trace: "on-first-retry",
+    baseURL: env.BASE_URL,
+    trace: "retain-on-failure",
     screenshot: "only-on-failure",
     ...devices["Desktop Chrome"],
   },
@@ -43,10 +28,10 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: canStartLocalApp
+  webServer: env.CAN_START_LOCAL_APP
     ? {
         command: "node scripts/e2e-server.mjs",
-        cwd: appDir,
+        cwd: env.APP_DIR,
         url: "http://127.0.0.1:3106/api/health",
         reuseExistingServer: !process.env.CI,
         timeout: 30_000,

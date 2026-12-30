@@ -1,29 +1,54 @@
 # Dojo LMS Lite — Playwright E2E Project (`dojo.lms.e2e`)
 
-Простой, чистый и поддерживаемый отдельный проект автотестов на TypeScript + Playwright для **Dojo LMS Lite**.
+Проект автотестов на TypeScript + Playwright для **Dojo LMS Lite** с разделением слоёв `app/` (конфигурация, API-контроллеры, Page Objects + Locators + Texts, компоненты, утилиты) и `tests/` (фикстуры, данные, доменные E2E-спеки).
 
 ## Структура проекта
 
 ```text
 dojo.lms.e2e/
-├── api/LmsApiClient.ts        # Единый API-клиент (логин, создание курсов/глав/упражнений, ДЗ, очистка)
-├── data/testData.ts           # Тестовые аккаунты, фабрики и DDT-данные
-├── fixtures/
-│   ├── auth.ts                # API-авторизация и кэш storageState (.auth/)
-│   ├── console.ts             # Автоматический контроль консольных ошибок браузера
-│   └── index.ts               # Page Objects, API-клиенты и courseCleanup (mergeTests)
-├── pages/
-│   ├── components/Header.ts   # Композиционный компонент шапки
-│   ├── modals/ConfirmDialog.ts# Модальное окно подтверждения
-│   ├── BasePage.ts            # Базовая страница (Header + проверка cookies)
-│   └── *Page.ts               # 8 Page Object классов (по 1 файлу на страницу)
+├── app/
+│   ├── api/                        # Доменные API-контроллеры + фасад LmsApiClient (@api)
+│   │   ├── AuthController.ts
+│   │   ├── CourseController.ts
+│   │   ├── ChapterController.ts
+│   │   ├── ExerciseController.ts
+│   │   ├── AttachmentController.ts
+│   │   ├── ReviewController.ts
+│   │   ├── LmsApiClient.ts
+│   │   └── index.ts
+│   ├── config/
+│   │   └── env.ts                  # Централизованная конфигурация окружения (@config)
+│   ├── ui/
+│   │   ├── components/             # BaseComponent + HeaderComponent (Actions + Locators) (@components)
+│   │   ├── modals/                 # ConfirmDialog (@modals)
+│   │   ├── pages/                  # BaseLocator, BasePage + папка на страницу (*Page.ts, *Locators.ts, *Texts.ts) (@pages)
+│   │   └── texts.ts                # Единая точка экспорта UI-текстов (@texts)
+│   └── utils/
+│       ├── auth/storageState.ts    # Кэширование сессий в .auth/
+│       ├── random/uniqueSuffix.ts  # Генератор уникальных суффиксов
+│       └── index.ts                # (@utils)
 ├── tests/
-│   ├── auth.spec.ts           # [E2E-0001..0007] Регистрация (+DDT), Вход/reload/logout, Роли (403)
-│   ├── courses.spec.ts        # [E2E-0008..0009] Курсы CRUD, поиск, категория, empty state
-│   ├── learning.spec.ts       # [E2E-0010..0012] Главы/черновики/навигация, Доступ/отзыв, Quiz
-│   └── practice.spec.ts       # [E2E-0013..0015] JS sandbox, ДЗ + Completion, Файлы
-├── .agents/                   # Агенты и скиллы Antigravity
+│   ├── fixtures/                   # Модульные фикстуры (@fixtures)
+│   │   ├── pagesFixtures.ts        # 8 Page Object фикстур
+│   │   ├── apiFixtures.ts          # guestApi, browserApi, adminApi, studentApi, courseCleanup
+│   │   ├── authFixtures.ts         # userToLogin + storageState override
+│   │   ├── consoleFixtures.ts      # Auto-проверка консольных ошибок
+│   │   └── index.ts                # mergeTests(...)
+│   ├── data/                       # Типы, seed-данные и фабрики (@data)
+│   │   ├── users.ts
+│   │   ├── courses.ts
+│   │   ├── exercises.ts
+│   │   ├── files.ts
+│   │   └── index.ts
+│   └── e2e/
+│       ├── auth/                   # [E2E-0001..0007] auth.spec.ts + sign-up.data.ts
+│       ├── courses/                # [E2E-0008..0009] courses.spec.ts
+│       ├── learning/               # [E2E-0010..0012] learning.spec.ts
+│       └── practice/               # [E2E-0013..0015] practice.spec.ts
+├── docs/                           # Документация и интерактивная визуальная схема
+├── .agents/                        # Агенты и скилы Antigravity
 ├── .github/workflows/playwright.yml
+├── AGENTS.md
 ├── eslint.config.mjs
 ├── playwright.config.ts
 └── tsconfig.json
@@ -32,20 +57,20 @@ dojo.lms.e2e/
 ## Быстрый старт
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium
 ```
 
-### Запуск против локального сервера (`http://localhost:3000`)
-Убедитесь, что в `dojo.lms.lite` запущен сервер (`npm run db:seed && npm run dev`), затем выполните:
+### Запуск тестов
+Если рядом лежит собранный `../dojo.lms.lite`, Playwright **сам поднимает** `scripts/e2e-server.mjs` на `http://127.0.0.1:3106`:
 
 ```bash
 npm test
 ```
 
-### Запуск против другого URL
+### Запуск против внешнего URL
 ```powershell
-$env:BASE_URL="http://127.0.0.1:3106"; npm test
+$env:BASE_URL="http://localhost:3000"; npm test
 ```
 
 ### Проверка ESLint и TypeScript

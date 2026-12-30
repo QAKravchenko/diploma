@@ -21,9 +21,8 @@ Dojo LMS Lite exposes a JSON REST API (`/api/...`) authenticated via the `dojo_s
 
 ## File Layout & Path Alias
 
-- Keep the unified API client in `api/LmsApiClient.ts`, imported everywhere via `@api`.
-- If a second independent domain API grows large in the future, place `<Domain>ApiClient.ts` under `api/`, re-export from an `api/index.ts`, and update `@api` in `tsconfig.json`.
-- Keep shared input/payload types (`UserCredentials`, `QuizData`, `CodeData`, `FilePayload`) in `data/testData.ts` (`@data`).
+- Keep domain REST controllers in `app/api/` (`AuthController.ts`, `CourseController.ts`, `ChapterController.ts`, `ExerciseController.ts`, `AttachmentController.ts`, `ReviewController.ts`), composed via `app/api/LmsApiClient.ts` and re-exported from `app/api/index.ts` (`@api`).
+- Keep shared input/payload types (`UserCredentials`, `QuizData`, `CodeData`, `FilePayload`) in `tests/data/` (`@data`).
 
 ## Controller Rules
 
@@ -36,7 +35,7 @@ Dojo LMS Lite exposes a JSON REST API (`/api/...`) authenticated via the `dojo_s
 
 ## Exposing Controllers via Fixtures
 
-Tests **never** call `new LmsApiClient(...)`. Use the 4 pre-wired fixtures from `fixtures/index.ts`:
+Tests **never** call `new LmsApiClient(...)`. Use the 4 pre-wired fixtures from `tests/fixtures/apiFixtures.ts` (merged in `tests/fixtures/index.ts`):
 - `guestApi` — unauthenticated `APIRequestContext` (for public `404`/`200` checks or `signUp`).
 - `browserApi` — wraps `context.request` (shares browser session cookies; use for role-isolation checks like `403` as the logged-in browser user).
 - `adminApi` — standalone `APIRequestContext` pre-authenticated via cached `.auth/` `storageState` for `adminUser`.

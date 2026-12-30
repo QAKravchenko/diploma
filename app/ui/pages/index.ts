@@ -1,0 +1,10 @@
+export { AdminCourseDetailPage } from "./AdminCourseDetailPage/AdminCourseDetailPage";
+export { AdminCoursesPage } from "./AdminCoursesPage/AdminCoursesPage";
+export { BaseLocator } from "./BaseLocator";
+export { BasePage } from "./BasePage";
+export { CourseDetailPage } from "./CourseDetailPage/CourseDetailPage";
+export { CoursesPage } from "./CoursesPage/CoursesPage";
+export { DashboardPage } from "./DashboardPage/DashboardPage";
+export { LessonPage } from "./LessonPage/LessonPage";
+export { SignInPage } from "./SignInPage/SignInPage";
+export { SignUpPage } from "./SignUpPage/SignUpPage";

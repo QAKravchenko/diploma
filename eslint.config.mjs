@@ -48,4 +48,33 @@ export default tseslint.config(
       "playwright/no-networkidle": "error",
     },
   },
+  {
+    files: ["tests/e2e/**/*.spec.ts", "tests/e2e/**/*.data.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@pages",
+              message:
+                "Take page objects from @fixtures; import UI texts from @texts.",
+            },
+            {
+              name: "@components",
+              message:
+                "Take page objects from @fixtures; import UI texts from @texts.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["**/app/ui/pages/**", "**/app/ui/components/**"],
+              message:
+                "Take page objects from @fixtures; import UI texts from @texts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

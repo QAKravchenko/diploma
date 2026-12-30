@@ -10,19 +10,16 @@
     "resolveJsonModule": true,
     "types": ["node"],
     "paths": {
-      "@pages/*": ["./pages/*"],
-      "@api": ["./api/LmsApiClient.ts"],
-      "@data": ["./data/testData.ts"],
-      "@fixtures": ["./fixtures/index.ts"]
+      "@pages": ["./app/ui/pages/index.ts"],
+      "@components": ["./app/ui/components/index.ts"],
+      "@texts": ["./app/ui/texts.ts"],
+      "@api": ["./app/api/index.ts"],
+      "@config": ["./app/config/env.ts"],
+      "@utils": ["./app/utils/index.ts"],
+      "@fixtures": ["./tests/fixtures/index.ts"],
+      "@data": ["./tests/data/index.ts"]
     }
   },
-  "include": [
-    "playwright.config.ts",
-    "api/**/*.ts",
-    "data/**/*.ts",
-    "fixtures/**/*.ts",
-    "pages/**/*.ts",
-    "tests/**/*.ts"
-  ],
+  "include": ["playwright.config.ts", "app/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules", "playwright-report", "test-results"]
 }

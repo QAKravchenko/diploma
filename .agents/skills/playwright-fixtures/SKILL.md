@@ -16,20 +16,22 @@ Official docs: https://playwright.dev/docs/test-fixtures — check them whenever
 ## Layout
 
 ```text
-fixtures/
-├── auth.ts      # userToLogin option + storageState override (cached API login in .auth/)
-├── console.ts   # auto consoleErrors + failOnConsoleErrors / ignoredConsoleErrors options
-└── index.ts     # Page Objects, guestApi/browserApi/adminApi/studentApi, courseCleanup + mergeTests
+tests/fixtures/
+├── pagesFixtures.ts     # 8 Page Object fixtures
+├── apiFixtures.ts       # guestApi, browserApi, adminApi, studentApi, courseCleanup
+├── authFixtures.ts      # userToLogin option + storageState override (via @utils ensureAuthState)
+├── consoleFixtures.ts   # auto consoleErrors + failOnConsoleErrors / ignoredConsoleErrors
+└── index.ts             # mergeTests(pagesTest, apiTest, authTest, consoleTest) + expect
 ```
 
 All specs import `test` (and `expect` if ever needed) from `@fixtures`, **never** directly from `@playwright/test` or individual fixture modules.
 
 ## MANDATORY: Register Every New Page Object
 
-Whenever a new `<Name>Page.ts` is created in `pages/`, register it in `fixtures/index.ts` in the same change:
-1. Import `<Name>Page` from `@pages/<Name>Page`.
-2. Add `<camelCaseName>Page: <Name>Page;` to `type AppFixtures`.
-3. Add `<camelCaseName>Page: async ({ page }, use) => { await use(new <Name>Page(page)); },` to `appTest`.
+Whenever a new `<Name>Page` is created in `app/ui/pages/`, export it from `app/ui/pages/index.ts` and register it in `tests/fixtures/pagesFixtures.ts` in the same change:
+1. Import `<Name>Page` from `@pages`.
+2. Add `<camelCaseName>Page: <Name>Page;` to `type PageFixtures`.
+3. Add `<camelCaseName>Page: async ({ page }, use) => { await use(new <Name>Page(page)); },` to `test`.
 
 Components (`pages/components/`) and modals (`pages/modals/`) are **NOT** registered as fixtures — tests access them through their owning Page Object (`dashboardPage.header`, etc.).
 

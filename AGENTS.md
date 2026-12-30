@@ -4,7 +4,7 @@ This file provides guidance for AI coding agents and engineers working in **dojo
 
 ## What This Is
 
-Playwright + TypeScript end-to-end test automation framework for **Dojo LMS Lite**. When `BASE_URL` is not set and `../dojo.lms.lite` (or `APP_DIR`) has a standalone build, `playwright.config.ts` automatically starts `scripts/e2e-server.mjs` via `webServer` on `http://127.0.0.1:3106` with a fresh seeded SQLite database; otherwise it targets `BASE_URL` (default `http://localhost:3000`). Tests run sequentially (`workers: 1`, `fullyParallel: false`).
+Playwright + TypeScript end-to-end test automation framework for **Dojo LMS Lite**, structured with clean separation between application abstractions (`app/`) and test suites (`tests/`). When `BASE_URL` is not set and `../dojo.lms.lite` (or `APP_DIR`) has a standalone build, `playwright.config.ts` automatically starts `scripts/e2e-server.mjs` via `webServer` on `http://127.0.0.1:3106` with a fresh seeded SQLite database; otherwise it targets `BASE_URL` (default `http://localhost:3000`). Tests run sequentially (`workers: 1`, `fullyParallel: false`).
 
 ## Commands
 
@@ -13,14 +13,14 @@ npm ci && npx playwright install chromium          # Setup
 npm test                                           # Run all E2E tests (headless Chromium)
 npm run test:headed                                # Run with visible browser
 npm run test:ui                                    # Open Playwright UI Mode
-npx playwright test tests/auth.spec.ts             # Run one spec file
+npx playwright test tests/e2e/auth/auth.spec.ts    # Run one spec file
 npx playwright test -g "E2E-0014"                  # Run one test by unique [E2E-xxxx] ID
 npx playwright test --grep @smoke                  # Run by tag (@e2e, @smoke, @auth, @security, ...)
 npm run check                                      # Lint (eslint .) + TypeScript (tsc --noEmit)
 npm run report                                     # Open HTML test report
 ```
 
-Override target server or console error guard via environment variables (see `.env.example`):
+Override target server or console error guard via `.env` (see `.env.example`) or environment variables:
 
 ```powershell
 $env:BASE_URL="http://127.0.0.1:3106"; npm test
@@ -29,22 +29,44 @@ $env:FAIL_ON_CONSOLE_ERRORS="false"; npm test
 
 ## Architecture
 
-Four clean layers wired with TypeScript path aliases in `tsconfig.json` (`@pages/*`, `@api`, `@data`, `@fixtures`):
+Structured into two top-level roots (`app/` and `tests/`) wired with 8 TypeScript path aliases in `tsconfig.json` (`@pages`, `@components`, `@texts`, `@api`, `@config`, `@utils`, `@fixtures`, `@data`):
 
-- **`pages/`** — Single-file TypeScript Page Objects extending `BasePage.ts` (shared `Header`, `open()`, `reload()`, `dojo_session` cookie assertions). Shared UI blocks live in `pages/components/` (`Header.ts`); native/UI dialogs live in `pages/modals/` (`ConfirmDialog.ts`). All locators are `private readonly` fields; assertions are web-first `expect*` methods; network waits (`page.waitForResponse` before clicking) live inside Page Objects.
-- **`api/LmsApiClient.ts`** (`@api`) — Unified JSON REST API client over `APIRequestContext` for fast test seeding, role/access verification (`403`/`404`/`200`), homework review, and idempotent cleanup. Sends `Origin` header on all `POST`/`PATCH`/`DELETE` mutations.
-- **`fixtures/`** (`@fixtures`) — Modular Playwright fixtures merged via `mergeTests(appTest, authTest, consoleTest)` in `fixtures/index.ts`:
-  - `fixtures/auth.ts` — `userToLogin` option + `storageState` override that caches API login cookies in `.auth/<origin>__<email>.json` and re-validates via `GET /dashboard`.
-  - `fixtures/console.ts` — `{ auto: true }` `consoleErrors` fixture collecting `console.error` and `pageerror`, attaching `browser-console-errors`, and failing tests on unexpected errors (override expected 4xx errors per-`describe` via `ignoredConsoleErrors`).
-  - `fixtures/index.ts` — 8 Page Object fixtures (`signInPage`, `signUpPage`, `coursesPage`, `courseDetailPage`, `dashboardPage`, `lessonPage`, `adminCoursesPage`, `adminCourseDetailPage`), 4 API clients (`guestApi`, `browserApi`, `adminApi`, `studentApi`), and LIFO `courseCleanup`. **Every new Page Object MUST be registered in `fixtures/index.ts`.**
-- **`data/testData.ts`** (`@data`) — Seeded users (`adminUser`, `studentUser`), `demoCourse`, uniqueness factories (`createUniqueUser()`, `createCourseTitle()`), DDT tables (`invalidRegistrationCases`), and exercise/file samples (`sampleQuiz`, `sampleCode`, `fileSamples`).
-- **`tests/`** — High-level domain specs (`auth.spec.ts`, `courses.spec.ts`, `learning.spec.ts`, `practice.spec.ts`) using `[E2E-xxxx]` IDs, `{ tag: ["@e2e", ...] }`, and `await test.step(...)`.
+```text
+app/
+├── api/                          # Domain API controllers + LmsApiClient facade (@api)
+│   ├── AuthController.ts
+│   ├── CourseController.ts
+│   ├── ChapterController.ts
+│   ├── ExerciseController.ts
+│   ├── AttachmentController.ts
+│   ├── ReviewController.ts
+│   ├── LmsApiClient.ts
+│   └── index.ts
+├── config/
+│   └── env.ts                    # Centralized env config (@config)
+├── ui/
+│   ├── components/               # BaseComponent + HeaderComponent (actions + locators) (@components)
+│   ├── modals/                   # ConfirmDialog + barrel
+│   ├── pages/                    # BaseLocator, BasePage + folder per page (<Name>Page.ts, Locators.ts, Texts.ts) (@pages)
+│   └── texts.ts                  # Central barrel of all UI texts (@texts)
+└── utils/                        # Cached auth storageState + uniqueSuffix (@utils)
+tests/
+├── fixtures/                     # pagesFixtures, apiFixtures, authFixtures, consoleFixtures + mergeTests index (@fixtures)
+├── data/                         # users, courses, exercises, files + barrel (@data)
+└── e2e/
+    ├── auth/                     # auth.spec.ts + sign-up.data.ts
+    ├── courses/                  # courses.spec.ts
+    ├── learning/                 # learning.spec.ts
+    └── practice/                 # practice.spec.ts
+```
 
 ## Non-Negotiable Conventions
 
-- Always import `{ test }` from `@fixtures` (never `@playwright/test`) and data from `@data`.
-- Never use raw `page`, `locator`, `new <Name>Page(...)`, `new LmsApiClient(...)`, `for()`, `if()`, `console.log`, `waitForTimeout`, or `networkidle` inside `tests/*.spec.ts`.
-- Never use `any` or `console.log` anywhere in the codebase (`npm run check` enforces ESLint + strict TypeScript).
+- Always import `{ test }` from `@fixtures` (never `@playwright/test`), data from `@data`, and UI texts from `@texts`.
+- ESLint enforces `no-restricted-imports`: specs (`tests/e2e/**/*.spec.ts`, `tests/e2e/**/*.data.ts`) MUST NOT import `@pages` or `@components` directly — obtain Page Objects only from `@fixtures`.
+- Never use raw `page`, `locator`, `new <Name>Page(...)`, `new LmsApiClient(...)`, `for()`, `if()`, `console.log`, `waitForTimeout`, or `networkidle` inside `tests/e2e/**/*.spec.ts`.
+- Keep locators in `<Name>PageLocators.ts` (extending `BaseLocator`), UI texts in `<Name>PageTexts.ts` (re-exported via `app/ui/texts.ts`), and actions + `expect*` web-first assertions + `waitForResponse` in `<Name>Page.ts`.
+- Register every new Page Object in `app/ui/pages/index.ts` AND `tests/fixtures/pagesFixtures.ts`.
 - Always register created courses immediately with `courseCleanup(courseId)` before assertions that could fail.
 - Never run logout tests using shared `studentUser` or `adminUser` (server logout invalidates cached `.auth/` cookies) — use `createUniqueUser()` instead.
 - On negative 4xx UI tests, allowlist only the expected status pattern with `test.use({ ignoredConsoleErrors: [...] })`.
@@ -52,18 +74,8 @@ Four clean layers wired with TypeScript path aliases in `tsconfig.json` (`@pages
 
 ## Agent Tooling in `.agents/`
 
-- **Skills (`.agents/skills/`):**
-  - `dojo-lms-business-context` — domain routes, Ukrainian UI labels, validation messages, quirks (read before planning/generating/healing).
-  - `page-object-creator` — single-file Page Objects, `components/`, `modals/` + reference examples.
-  - `playwright-fixtures` — `fixtures/auth.ts`, `fixtures/console.ts`, `fixtures/index.ts`, `mergeTests` + reference examples.
-  - `api-controller-creator` — extending `api/LmsApiClient.ts` + reference example.
-  - `playwright-network` — `waitForResponse`/`waitForRequest` rules and LIFO cleanup pattern.
-  - `playwright-project-structure` — repository layout and scaffolding/migration guide.
-  - `playwright-cli` — vendor Playwright CLI browser exploration & debugging reference.
-- **Agents (`.agents/agents/`):**
-  - `playwright-test-planner` — explores with `playwright-cli -s=planner` and saves plans to `specs/<feature>.plan.md`.
-  - `playwright-test-generator` — rehearses selectors with `playwright-cli -s=generator` and generates specs + Page Object/fixture updates.
-  - `playwright-test-healer` — diagnoses failures (`--debug=cli` + `playwright-cli attach`), fixes selectors/assertions in `pages/` or `api/`, verifies with `npm run check` and `npm test`.
+- **Skills (`.agents/skills/`):** `dojo-lms-business-context`, `page-object-creator`, `playwright-fixtures`, `api-controller-creator`, `playwright-network`, `playwright-project-structure`, `playwright-cli`.
+- **Agents (`.agents/agents/`):** `playwright-test-planner`, `playwright-test-generator`, `playwright-test-healer`.
 
 ## Project Documentation (`docs/`)
 
