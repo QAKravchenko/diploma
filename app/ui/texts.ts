@@ -1,3 +1,6 @@
+export { CODE_EXERCISE_TEXTS } from "./components/CodeExerciseComponent/CodeExerciseComponentTexts";
+export { HOMEWORK_TEXTS } from "./components/HomeworkComponent/HomeworkComponentTexts";
+export { QUIZ_TEXTS } from "./components/QuizComponent/QuizComponentTexts";
 export { ADMIN_COURSE_TEXTS } from "./pages/AdminCourseDetailPage/AdminCourseDetailPageTexts";
 export { COURSES_TEXTS } from "./pages/CoursesPage/CoursesPageTexts";
 export { DASHBOARD_TEXTS } from "./pages/DashboardPage/DashboardPageTexts";

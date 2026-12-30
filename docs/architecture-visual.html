@@ -60,169 +60,66 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 20px 48px;
-    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
     header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
     }
     h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
     .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      appearance: none; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); padding: 7px 14px; border-radius: 8px; font-size: 13px;
+      font-weight: 500; cursor: pointer; transition: all 0.15s ease;
     }
     .btn:hover { border-color: var(--primary); }
     .btn.active, .btn-primary {
-      background: var(--primary);
-      color: var(--primary-fg);
-      border-color: var(--primary);
-      font-weight: 600;
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
     .panel { display: none; }
     .panel.active { display: block; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
     .badge {
-      display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--primary);
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--primary);
     }
-    .svg-wrap {
-      width: 100%;
-      overflow-x: auto;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
+    .svg-wrap { width: 100%; overflow-x: auto; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .node-group { cursor: pointer; transition: opacity 0.2s ease; }
     .node-box { transition: stroke 0.2s ease, stroke-width 0.2s ease; }
     .flow-edge { transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease; }
     @keyframes dashMove { to { stroke-dashoffset: -24; } }
     .edge-active { stroke-dasharray: 6 6; animation: dashMove 0.8s linear infinite; }
-    .detail-grid {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 16px;
-      margin-top: 16px;
-    }
-    @media (max-width: 760px) {
-      .detail-grid { grid-template-columns: 1fr; }
-    }
+    .detail-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 760px) { .detail-grid { grid-template-columns: 1fr; } }
     pre {
-      margin: 0;
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      overflow-x: auto;
-      white-space: pre-wrap;
+      margin: 0; padding: 12px; border-radius: 8px; background: var(--code-bg);
+      border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; overflow-x: auto; white-space: pre-wrap;
     }
-    .step-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 14px;
-    }
+    .step-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
     .pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: 12px;
-      cursor: pointer;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 12px; cursor: pointer;
     }
-    .pill.active {
-      border-color: var(--primary);
-      color: var(--primary);
-      font-weight: 600;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 14px;
-    }
-    .mini-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
+    .pill.active { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .mini-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     .mini-card h3 { margin: 0 0 6px; font-size: 14px; color: var(--primary); }
     .mini-card p { margin: 0; font-size: 13px; color: var(--muted); }
     .mini-card ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
     .test-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
     .tag {
-      display: inline-block;
-      font-family: ui-monospace, monospace;
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      margin: 1px 3px 1px 0;
+      display: inline-block; font-family: ui-monospace, monospace; font-size: 11px;
+      padding: 1px 6px; border-radius: 6px; background: var(--surface-2);
+      border: 1px solid var(--border); margin: 1px 3px 1px 0;
     }
-    .link-back {
-      color: var(--primary);
-      text-decoration: none;
-      font-size: 13px;
-    }
+    .link-back { color: var(--primary); text-decoration: none; font-size: 13px; }
     .link-back:hover { text-decoration: underline; }
   </style>
 </head>
@@ -230,11 +127,12 @@
   <div class="container">
     <header>
       <div>
-        <h1>Dojo LMS E2E — Как работает код проекта</h1>
-        <p class="subtitle">Интерактивная карта архитектуры, жизненного цикла теста, кэша авторизации и 15 E2E-сценариев</p>
+        <h1>Dojo LMS E2E — Архитектура `app/` и `tests/`</h1>
+        <p class="subtitle">Интерактивная карта слоёв, параллельного запуска, кэша сессий, компонентов и 15 E2E-сценариев</p>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">
-        <a class="link-back" href="./HOW_IT_WORKS.md">← Текстовая инструкция (HOW_IT_WORKS.md)</a>
+        <a class="link-back" href="./HOW_IT_WORKS.md">← HOW_IT_WORKS.md</a>
+        <a class="link-back" href="./TESTS_EXECUTION_GUIDE.md">Карта тестов</a>
         <button id="themeBtn" class="btn" type="button">🌓 Тема</button>
       </div>
     </header>
@@ -242,7 +140,7 @@
     <div class="tabs">
       <button class="btn active" data-tab="pipeline">1. Пошаговый поток выполнения</button>
       <button class="btn" data-tab="fixtures">2. Фикстуры и Auth-кэш</button>
-      <button class="btn" data-tab="pom">3. Карта Page Objects и API</button>
+      <button class="btn" data-tab="pom">3. Карта UI, Компонентов и API</button>
       <button class="btn" data-tab="tests">4. Все 15 E2E-тестов</button>
     </div>
 
@@ -272,7 +170,6 @@
             </marker>
           </defs>
 
-          <!-- Edges -->
           <path id="edge-1-2" class="flow-edge" d="M 148 56 L 186 56" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arrow-muted)" />
           <path id="edge-2-3" class="flow-edge" d="M 340 56 L 378 56" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arrow-muted)" />
           <path id="edge-3-6" class="flow-edge" d="M 564 56 L 602 56" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arrow-muted)" />
@@ -284,60 +181,59 @@
           <path id="edge-6-7" class="flow-edge" d="M 706 96 L 706 144" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arrow-muted)" />
           <path id="edge-7-4" class="flow-edge" d="M 602 204 L 364 204" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arrow-muted)" />
 
-          <!-- Nodes -->
           <g class="node-group" data-step="0">
             <rect class="node-box" x="10" y="16" width="138" height="80" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
-            <text x="22" y="38" fill="var(--primary)" font-size="12" font-weight="700">1. Конфиг</text>
-            <text x="22" y="58" fill="var(--text)" font-size="13" font-weight="600">playwright.config</text>
-            <text x="22" y="78" fill="var(--muted)" font-size="12">BASE_URL · 1 worker</text>
+            <text x="22" y="38" fill="var(--primary)" font-size="12" font-weight="700">1. Конфиг (@config)</text>
+            <text x="22" y="58" fill="var(--text)" font-size="13" font-weight="600">playwright + env.ts</text>
+            <text x="22" y="78" fill="var(--muted)" font-size="12">webServer · 2 workers</text>
           </g>
 
           <g class="node-group" data-step="1">
             <rect class="node-box" x="188" y="16" width="152" height="80" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
-            <text x="200" y="38" fill="var(--accent)" font-size="12" font-weight="700">2. Auth-кэш</text>
-            <text x="200" y="58" fill="var(--text)" font-size="13" font-weight="600">fixtures/auth.ts</text>
-            <text x="200" y="78" fill="var(--muted)" font-size="12">.auth/*.json cookies</text>
+            <text x="200" y="38" fill="var(--accent)" font-size="12" font-weight="700">2. Auth-кэш (@utils)</text>
+            <text x="200" y="58" fill="var(--text)" font-size="13" font-weight="600">storageState.ts</text>
+            <text x="200" y="78" fill="var(--muted)" font-size="12">атомарный .auth/*.json</text>
           </g>
 
           <g class="node-group" data-step="2">
             <rect class="node-box" x="380" y="16" width="184" height="80" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
-            <text x="392" y="38" fill="var(--warning)" font-size="12" font-weight="700">3. Фикстуры + Console</text>
-            <text x="392" y="58" fill="var(--text)" font-size="13" font-weight="600">fixtures/index + console</text>
-            <text x="392" y="78" fill="var(--muted)" font-size="12">mergeTests · auto-guard</text>
+            <text x="392" y="38" fill="var(--warning)" font-size="12" font-weight="700">3. Фикстуры (@fixtures)</text>
+            <text x="392" y="58" fill="var(--text)" font-size="13" font-weight="600">tests/fixtures/*</text>
+            <text x="392" y="78" fill="var(--muted)" font-size="12">mergeTests · consoleGuard</text>
           </g>
 
           <g class="node-group" data-step="5">
             <rect class="node-box" x="604" y="16" width="204" height="80" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
             <text x="616" y="38" fill="var(--primary)" font-size="12" font-weight="700">6. Сценарии (15 E2E)</text>
-            <text x="616" y="58" fill="var(--text)" font-size="13" font-weight="600">tests/*.spec.ts</text>
+            <text x="616" y="58" fill="var(--text)" font-size="13" font-weight="600">tests/e2e/&lt;domain&gt;/*</text>
             <text x="616" y="78" fill="var(--muted)" font-size="12">auth · courses · learn · prac</text>
           </g>
 
           <g class="node-group" data-step="3">
             <rect class="node-box" x="166" y="146" width="196" height="80" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
             <text x="178" y="168" fill="var(--success)" font-size="12" font-weight="700">4. API и Данные</text>
-            <text x="178" y="188" fill="var(--text)" font-size="13" font-weight="600">LmsApiClient + testData</text>
-            <text x="178" y="208" fill="var(--muted)" font-size="12">сидинг · проверки · фабрики</text>
+            <text x="178" y="188" fill="var(--text)" font-size="13" font-weight="600">app/api/* + tests/data/*</text>
+            <text x="178" y="208" fill="var(--muted)" font-size="12">6 контроллеров · фабрики</text>
           </g>
 
           <g class="node-group" data-step="4">
             <rect class="node-box" x="392" y="146" width="184" height="80" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
-            <text x="404" y="168" fill="var(--accent)" font-size="12" font-weight="700">5. Page Objects (POM)</text>
-            <text x="404" y="188" fill="var(--text)" font-size="13" font-weight="600">BasePage + 8 страниц</text>
-            <text x="404" y="208" fill="var(--muted)" font-size="12">Header · Confirm · waitResp</text>
+            <text x="404" y="168" fill="var(--accent)" font-size="12" font-weight="700">5. UI-слой (@pages)</text>
+            <text x="404" y="188" fill="var(--text)" font-size="13" font-weight="600">app/ui/pages + components</text>
+            <text x="404" y="208" fill="var(--muted)" font-size="12">Locators · Texts · Modals</text>
           </g>
 
           <g class="node-group" data-step="6">
             <rect class="node-box" x="604" y="146" width="204" height="80" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6" />
             <text x="616" y="168" fill="var(--success)" font-size="12" font-weight="700">7. Очистка и Отчёт</text>
-            <text x="616" y="188" fill="var(--text)" font-size="13" font-weight="600">courseCleanup + Report</text>
+            <text x="616" y="188" fill="var(--text)" font-size="13" font-weight="600">courseCleanup + Pages CI</text>
             <text x="616" y="208" fill="var(--muted)" font-size="12">DELETE курсов · console check</text>
           </g>
 
           <g>
             <rect x="10" y="146" width="138" height="80" rx="10" fill="transparent" stroke="var(--border)" stroke-dasharray="4 4" />
             <text x="22" y="170" fill="var(--muted)" font-size="12" font-weight="600">Dojo LMS Lite</text>
-            <text x="22" y="190" fill="var(--muted)" font-size="12">localhost:3000</text>
+            <text x="22" y="190" fill="var(--muted)" font-size="12">127.0.0.1:3106</text>
             <text x="22" y="210" fill="var(--muted)" font-size="12">Кликните по блоку</text>
           </g>
         </svg>
@@ -361,43 +257,42 @@
 
     <!-- TAB 2: FIXTURES & AUTH -->
     <section id="tab-fixtures" class="panel card">
-      <h2 style="margin-top:0;font-size:17px;">Как объединяются фикстуры (`mergeTests`) и работает кэш сессий</h2>
+      <h2 style="margin-top:0;font-size:17px;">Модульные фикстуры (`tests/fixtures/`) и атомарный Auth-кэш</h2>
       <div class="grid-2" style="margin-bottom:16px;">
         <div class="mini-card">
-          <h3>1. `fixtures/auth.ts` (`authTest`)</h3>
+          <h3>1. `authFixtures.ts` + `app/utils/auth/storageState.ts`</h3>
           <p>Управляет входом до открытия браузера:</p>
           <ul>
             <li>Опция <code>userToLogin</code> (по умолчанию <code>null</code> = гость).</li>
-            <li><code>ensureAuthState()</code> проверяет <code>verifiedCache</code> (Set в памяти).</li>
-            <li>Если файла нет в кэше памяти, но есть <code>.auth/&lt;origin&gt;__&lt;email&gt;.json</code>, делает <code>GET /dashboard</code> без редиректов (<code>isSessionActive()</code>).</li>
-            <li>Если сессия неактивна — логинится через <code>POST /api/auth/sign-in</code> и сохраняет cookies в <code>.auth/*.json</code>.</li>
+            <li><code>ensureAuthState()</code> проверяет <code>verifiedCache</code> и <code>.auth/*.json</code> через <code>AuthController.isSessionActive()</code>.</li>
+            <li>При обновлении сессии сохраняет во временный <code>.tmp</code>-файл и атомарно переименовывает через <code>renameSync()</code> (безопасно для параллельных воркеров).</li>
           </ul>
         </div>
         <div class="mini-card">
-          <h3>2. `fixtures/console.ts` (`consoleTest`)</h3>
+          <h3>2. `consoleFixtures.ts`</h3>
           <p>Автоматический сторож ошибок браузера (<code>auto: true</code>):</p>
           <ul>
             <li>Слушает <code>page.on("console")</code> (только <code>error</code>) и <code>page.on("pageerror")</code>.</li>
-            <li>Фильтрует ожидаемые ошибки через <code>ignoredConsoleErrors: RegExp[]</code> (например 400/401/409 в негативных тестах).</li>
-            <li>При наличии любых ошибок прикрепляет файл <code>browser-console-errors</code> к отчёту и валит тест.</li>
+            <li>Фильтрует ожидаемые 4xx-ошибки через <code>ignoredConsoleErrors: RegExp[]</code>.</li>
+            <li>Прикрепляет файл <code>browser-console-errors</code> к отчёту и валит тест.</li>
           </ul>
         </div>
         <div class="mini-card">
-          <h3>3. `fixtures/index.ts` (`appTest`)</h3>
-          <p>Инъекция зависимостей в каждый тест:</p>
+          <h3>3. `pagesFixtures.ts` и `apiFixtures.ts`</h3>
+          <p>Инъекция всех зависимостей в тесты:</p>
           <ul>
-            <li><strong>8 Page Objects:</strong> <code>signInPage</code>, <code>signUpPage</code>, <code>coursesPage</code>, <code>courseDetailPage</code>, <code>dashboardPage</code>, <code>lessonPage</code>, <code>adminCoursesPage</code>, <code>adminCourseDetailPage</code>.</li>
-            <li><strong>4 API-клиента:</strong> <code>guestApi</code> (аноним), <code>browserApi</code> (cookies текущей страницы), <code>adminApi</code>, <code>studentApi</code>.</li>
-            <li><strong><code>courseCleanup(courseId)</code>:</strong> копит ID и в teardown удаляет их в обратном порядке через <code>adminApi.deleteCourse()</code>.</li>
+            <li><strong>8 Page Objects</strong> (из <code>@pages</code>) создаются лениво.</li>
+            <li><strong>4 API-клиента:</strong> <code>guestApi</code>, <code>browserApi</code>, <code>adminApi</code>, <code>studentApi</code> с <code>ctx.dispose()</code> в <code>finally</code>.</li>
+            <li><strong><code>courseCleanup(courseId)</code>:</strong> копит ID и удаляет их в обратном порядке (LIFO) через <code>adminApi.deleteCourse()</code>.</li>
           </ul>
         </div>
         <div class="mini-card">
-          <h3>4. Итоговая точка входа (`@fixtures`)</h3>
+          <h3>4. Сборка в `tests/fixtures/index.ts` (`@fixtures`)</h3>
           <pre>import { test } from "@fixtures";
 
-// Все три набора слиты воедино:
 export const test = mergeTests(
-  appTest,
+  pagesTest,
+  apiTest,
   authTest,
   consoleTest,
 );</pre>
@@ -407,41 +302,45 @@ export const test = mergeTests(
 
     <!-- TAB 3: POM & API -->
     <section id="tab-pom" class="panel card">
-      <h2 style="margin-top:0;font-size:17px;">Архитектура Page Objects и API-клиента</h2>
+      <h2 style="margin-top:0;font-size:17px;">Слои `app/ui/` и `app/api/`</h2>
       <div class="grid-2">
         <div class="mini-card">
-          <h3>Базовый слой и компоненты (`pages/`)</h3>
+          <h3>Компоненты (`app/ui/components/`, `@components`)</h3>
           <ul>
-            <li><strong>BasePage.ts</strong> — хранит <code>page</code>, <code>url</code>, композицию <code>header: Header</code>, методы <code>open()</code>, <code>reload()</code>, <code>expectSessionCookieAttributes()</code>, <code>expectNoSessionCookie()</code>.</li>
-            <li><strong>components/Header.ts</strong> — проверяет <code>.username</code>, кнопку «Вийти» + <code>POST /api/auth/sign-out</code>, скрытие ссылки «Керування курсами».</li>
-            <li><strong>modals/ConfirmDialog.ts</strong> — <code>acceptDuring(action, expectedText)</code> перехватывает нативный <code>window.confirm</code> и проверяет текст диалога.</li>
+            <li><strong>BaseComponent</strong> — хранит <code>protected readonly root: Locator</code>.</li>
+            <li><strong>HeaderComponent</strong> — встроен в <code>BasePage</code> (имя пользователя, выход, скрытие админ-ссылки).</li>
+            <li><strong>QuizComponent</strong> — <code>lessonPage.quiz.submit()</code> и <code>expectPassed()</code>.</li>
+            <li><strong>CodeExerciseComponent</strong> — <code>lessonPage.codeExercise.run()</code> (pass/wrong/syntax/timeout).</li>
+            <li><strong>HomeworkComponent</strong> — <code>lessonPage.homework.submit()</code>, <code>expectRevision()</code>, <code>expectAccepted()</code>.</li>
+            <li><strong>ConfirmDialog</strong> (<code>app/ui/modals/</code>) — подтверждение нативных <code>window.confirm</code>.</li>
           </ul>
         </div>
         <div class="mini-card">
-          <h3>Страницы пользователя</h3>
+          <h3>Page Objects (`app/ui/pages/`, `@pages`) + `@texts`</h3>
           <ul>
-            <li><strong>SignInPage</strong> (<code>/sign-in</code>) — логин (200 → <code>/dashboard</code>) и ошибка (401).</li>
-            <li><strong>SignUpPage</strong> (<code>/sign-up</code>) — регистрация (201), дубликат (409), DDT-проверка client/server валидации (400).</li>
-            <li><strong>CoursesPage</strong> (<code>/courses</code>) — поиск, категория, сброс, empty state.</li>
-            <li><strong>CourseDetailPage</strong> (<code>/courses/:id</code>) — запись на курс (<code>POST .../enroll</code>) и переход к обучению.</li>
-            <li><strong>DashboardPage</strong> (<code>/dashboard</code>) — прогресс (<code>0%</code> / <code>100%</code>) и бейдж статуса.</li>
-            <li><strong>LessonPage</strong> (<code>/learn/:c/:ch</code>) — сайдбар, навигация, конспект, квизы, JS-раннер, ДЗ, скачивание файлов.</li>
+            <li>Каждая из 8 страниц лежит в своей папке: <code>*Page.ts</code> + <code>*PageLocators.ts</code> (наследует <code>BaseLocator</code>) + <code>*PageTexts.ts</code>.</li>
+            <li><code>app/ui/texts.ts</code> (<code>@texts</code>) реэкспортирует все UI-тексты.</li>
+            <li>ESLint запрещает импортировать <code>@pages</code> / <code>@components</code> напрямую в <code>tests/e2e/**</code>.</li>
           </ul>
         </div>
         <div class="mini-card">
-          <h3>Страницы администратора</h3>
+          <h3>Доменные API-контроллеры (`app/api/`, `@api`)</h3>
           <ul>
-            <li><strong>AdminCoursesPage</strong> (<code>/admin/courses</code>) — создание курса (<code>POST /api/courses</code> → 201 + редирект).</li>
-            <li><strong>AdminCourseDetailPage</strong> (<code>/admin/courses/:id</code>) — публикация/переименование, порядок глав, добавление/отзыв студентов (через <code>ConfirmDialog</code>), загрузка валидных/невалидных файлов, удаление курса.</li>
+            <li><code>AuthController</code> — <code>signIn</code>, <code>signUp</code>, <code>isSessionActive</code>.</li>
+            <li><code>CourseController</code> — CRUD курсов, <code>grantAccess</code>, проверки <code>403</code>/<code>404</code>/<code>200</code>.</li>
+            <li><code>ChapterController</code> — создание глав и проверка доступа.</li>
+            <li><code>ExerciseController</code> — сидинг <code>QUIZ</code> и <code>CODE</code>.</li>
+            <li><code>AttachmentController</code> — загрузка файлов и проверка содержимого.</li>
+            <li><code>ReviewController</code> — <code>reviewHomework</code> (<code>REVISION</code>/<code>ACCEPTED</code>).</li>
+            <li><code>LmsApiClient</code> — фасад над всеми 6 контроллерами.</li>
           </ul>
         </div>
         <div class="mini-card">
-          <h3>API-клиент (`api/LmsApiClient.ts`)</h3>
+          <h3>Конфигурация и утилиты (`app/config/`, `app/utils/`)</h3>
           <ul>
-            <li>Все мутации отправляют заголовок <code>Origin</code> (CSRF-защита приложения).</li>
-            <li>Сидинг: <code>signUp</code>, <code>signIn</code>, <code>createCourse</code>, <code>createChapter</code>, <code>createQuiz</code>, <code>createCodeExercise</code>, <code>grantAccess</code>, <code>uploadFile</code>.</li>
-            <li>Проверки безопасности: <code>expectCreateCourseForbidden</code> (403), <code>expectCoursePublicStatus</code> (200/404), <code>expectChapterStatus</code> (200/403), <code>expectFileStatus</code> / <code>expectFileContent</code>.</li>
-            <li>Ревью ДЗ: <code>reviewHomework</code> парсит ID сабмита из <code>/admin/courses/:id</code> и шлёт <code>PATCH .../reviews/:id</code>.</li>
+            <li><code>app/config/env.ts</code> (<code>@config</code>) — загрузка <code>.env</code>, автоопределение локального <code>dojo.lms.lite</code>, креды и флаги.</li>
+            <li><code>app/utils/auth/storageState.ts</code> — атомарное кэширование сессий.</li>
+            <li><code>app/utils/random/uniqueSuffix.ts</code> — генератор уникальных ID для фабрик <code>tests/data/</code>.</li>
           </ul>
         </div>
       </div>
@@ -471,135 +370,113 @@ export const test = mergeTests(
   <script>
     const STEPS = [
       {
-        title: "Конфигурация и старт запуска",
-        files: "playwright.config.ts · tsconfig.json · eslint.config.mjs",
-        desc: "При выполнении npm test Playwright загружает настройки, резолвит алиасы TypeScript и готовит единый воркер Chromium против BASE_URL.",
+        title: "Конфигурация, @config и webServer",
+        files: "playwright.config.ts · app/config/env.ts · tsconfig.json · eslint.config.mjs",
+        desc: "env.ts загружает .env и определяет локальную сборку dojo.lms.lite. Playwright автоматически поднимает webServer на 127.0.0.1:3106 и запускает 2 воркера локально (1 в CI).",
         bullets: [
-          "BASE_URL по умолчанию http://localhost:3000 (в CI: http://127.0.0.1:3106)",
-          "workers: 1 и fullyParallel: false — стабильность при работе с общей БД",
-          "timeout: 45s, expect: 10s, screenshot: only-on-failure, trace: on-first-retry",
-          "ESLint запрещает waitForTimeout, networkidle, console.log и any"
+          "8 алиасов в tsconfig.json: @pages, @components, @texts, @api, @config, @utils, @fixtures, @data",
+          "fullyParallel: true, workers: CI ? 1 : 2, trace: retain-on-failure",
+          "ESLint: --max-warnings 0, playwright/expect-expect (^expect[A-Z]) и no-restricted-imports"
         ],
         code: `// playwright.config.ts
-const baseURL = process.env.BASE_URL?.trim() || "http://localhost:3000";
+import { env } from "@config";
 export default defineConfig({
-  testDir: "./tests",
-  workers: 1,
-  timeout: 45_000,
-  expect: { timeout: 10_000 },
+  fullyParallel: true,
+  workers: process.env.CI ? 1 : 2,
+  use: { baseURL: env.BASE_URL, trace: "retain-on-failure" },
 });`,
         nodes: [0],
         edges: ["edge-1-2"]
       },
       {
-        title: "API-авторизация и кэш сессий (.auth/)",
-        files: "fixtures/auth.ts",
-        desc: "Вместо логина через форму в каждом тесте используется опция userToLogin и кэшированный storageState.",
+        title: "Атомарный Auth-кэш (.auth/)",
+        files: "app/utils/auth/storageState.ts · tests/fixtures/authFixtures.ts",
+        desc: "ensureAuthState() проверяет кэш в памяти и файл .auth/<origin>__<email>.json через GET /dashboard; при обновлении пишет в .tmp и атомарно переименовывает.",
         bullets: [
-          "Если userToLogin = null — браузер стартует чистым гостем",
-          "ensureAuthState() сначала проверяет in-memory Set verifiedCache",
-          "Затем проверяет файл .auth/<origin>__<email>.json через GET /dashboard",
-          "Если сессия истекла — логинится по API и перезаписывает JSON с cookies"
+          "userToLogin = null → чистый гость",
+          "Атомарный renameSync исключает гонки при параллельном запуске воркеров",
+          "Устаревшие cookies от прошлой БД автоматически обновляются через AuthController"
         ],
-        code: `// Внутри describe:
-test.use({ userToLogin: studentUser });
-
-// В fixtures/auth.ts:
-const statePath = await ensureAuthState(
-  playwright.request, origin, userToLogin
-);
-await use(statePath);`,
+        code: `test.use({ userToLogin: studentUser });
+// -> ensureAuthState() -> .auth/...student.json`,
         nodes: [1, 3],
         edges: ["edge-1-2", "edge-2-4", "edge-2-3"]
       },
       {
-        title: "Объединение фикстур и контроль консоли",
-        files: "fixtures/index.ts · fixtures/console.ts",
-        desc: "Точка входа @fixtures объединяет appTest, authTest и consoleTest через mergeTests().",
+        title: "Сборка модульных фикстур и Console Guard",
+        files: "tests/fixtures/index.ts · pagesFixtures · apiFixtures · consoleFixtures",
+        desc: "Точка входа @fixtures объединяет 4 независимых модуля фикстур через mergeTests().",
         bullets: [
-          "consoleErrors запускается автоматически ({ auto: true }) в каждом тесте",
-          "Ловит console.error и неперехваченные pageerror, фильтруя ignoredConsoleErrors",
-          "Создаёт лениво только те Page Objects и API-клиенты, которые запросил тест",
-          "Подготавливает массив courseCleanup для гарантированной уборки"
+          "consoleErrors ({ auto: true }) валит тест при неожиданных console.error / pageerror",
+          "pagesFixtures лениво создаёт только запрошенные Page Objects",
+          "apiFixtures управляет контекстами guestApi/browserApi/adminApi/studentApi и courseCleanup"
         ],
-        code: `// fixtures/index.ts
-export const test = mergeTests(
-  appTest,
-  authTest,
-  consoleTest,
+        code: `export const test = mergeTests(
+  pagesTest, apiTest, authTest, consoleTest,
 );`,
         nodes: [2],
         edges: ["edge-2-3", "edge-3-6", "edge-3-4", "edge-3-5"]
       },
       {
-        title: "Фабрики данных и быстрый API-сидинг",
-        files: "data/testData.ts · api/LmsApiClient.ts",
-        desc: "Тест подготавливает изолированные сущности за миллисекунды напрямую через REST API.",
+        title: "Доменные API-контроллеры и фабрики данных",
+        files: "app/api/* · tests/data/*",
+        desc: "6 доменных контроллеров (Auth, Course, Chapter, Exercise, Attachment, Review) + фасад LmsApiClient быстро сидят изолированные сущности.",
         bullets: [
-          "createUniqueUser() и createCourseTitle() исключают коллизии имён и email",
-          "adminApi создаёт курс, опубликованные/черновые главы, квиз, JS-задачу, файл",
-          "courseCleanup(courseId) сразу регистрирует курс на удаление после теста",
-          "Все мутации передают заголовок Origin для прохождения CSRF-проверки"
+          "tests/data/{users,courses,exercises,files}.ts + локальные *.data.ts рядом со спеками",
+          "Все мутации отправляют CSRF-заголовок Origin",
+          "courseCleanup(courseId) сразу ставит курс в очередь на LIFO-удаление"
         ],
         code: `courseId = await adminApi.createCourse({
-  title: createCourseTitle("Quiz"),
-  published: true,
+  title: createCourseTitle("Quiz"), published: true,
 });
-courseCleanup(courseId);
-await adminApi.createQuiz(courseId, chapterId, sampleQuiz);`,
+courseCleanup(courseId);`,
         nodes: [3],
         edges: ["edge-3-4", "edge-6-4"]
       },
       {
-        title: "UI-действия и проверки через Page Objects",
-        files: "pages/BasePage.ts · pages/*Page.ts · Header · ConfirmDialog",
-        desc: "Вся работа с DOM, локаторами, сетевыми ответами и диалогами инкапсулирована в 11 файлах папки pages/.",
+        title: "Page Objects, Компоненты, Locators и @texts",
+        files: "app/ui/pages/* · app/ui/components/* · app/ui/modals/* · app/ui/texts.ts",
+        desc: "Страницы разбиты на *Page.ts, *PageLocators.ts и *PageTexts.ts; крупные блоки вынесены в переиспользуемые компоненты (Header, Quiz, CodeExercise, Homework).",
         bullets: [
-          "Все 8 страниц наследуют BasePage (Header + проверка httpOnly/SameSite cookie)",
-          "Синхронизация: page.waitForResponse(...) создаётся ДО клика по кнопке",
-          "Нативные window.confirm подтверждаются через ConfirmDialog.acceptDuring()",
-          "Скачивание файла в LessonPage проверяет имя, отсутствие ошибки и точный текст"
+          "LessonPage композиционно включает quiz, codeExercise и homework",
+          "waitForResponse регистрируется до клика — без waitForTimeout и networkidle",
+          "Нативные диалоги подтверждаются через ConfirmDialog.acceptDuring()"
         ],
-        code: `const responsePromise = this.page.waitForResponse(
-  (res) => res.url().includes("/api/auth/sign-in")
-        && res.request().method() === "POST"
-);
-await this.submitButton.click();
-expect((await responsePromise).status()).toBe(200);`,
+        code: `await lessonPage.quiz.submit(sampleQuiz.correctOption, true);
+await lessonPage.homework.submit("Позитивний та негативний кейси", true);
+await lessonPage.homework.expectAccepted();`,
         nodes: [4],
         edges: ["edge-3-5", "edge-6-5"]
       },
       {
-        title: "Выполнение 15 бизнес-сценариев",
-        files: "tests/auth · courses · learning · practice.spec.ts",
-        desc: "Спеки написаны декларативно — читаются как чеклист шагов без единого CSS-селектора.",
+        title: "Выполнение 15 доменных E2E-сценариев",
+        files: "tests/e2e/{auth,courses,learning,practice}/*.spec.ts",
+        desc: "Спеки разложены по доменам, импортируют только @fixtures, @data, @texts и проверяются ESLint-правилами no-restricted-imports и expect-expect.",
         bullets: [
-          "auth.spec.ts — E2E-0001..0007 (регистрация + DDT, сессия, выход, 403 ролей)",
-          "courses.spec.ts — E2E-0008..0009 (CRUD курса, публикация, поиск, empty state)",
-          "learning.spec.ts — E2E-0010..0012 (главы/черновики, выдача/отзыв доступа, квиз)",
-          "practice.spec.ts — E2E-0013..0015 (JS sandbox, ДЗ до 100%, файлы и валидация)"
+          "tests/e2e/auth/ — E2E-0001..0007 (+ sign-up.data.ts)",
+          "tests/e2e/courses/ — E2E-0008..0009",
+          "tests/e2e/learning/ — E2E-0010..0012",
+          "tests/e2e/practice/ — E2E-0013..0015"
         ],
-        code: `await test.step("Admin accepts homework -> 100%", async () => {
-  await adminApi.reviewHomework(courseId, "ACCEPTED", "Прийнято!");
-  await lessonPage.reload();
+        code: `await test.step("Verify completion reaches 100%", async () => {
   await dashboardPage.open();
-  await dashboardPage.expectCourseProgress(title, 100, "Завершено");
+  await dashboardPage.expectCourseProgress(
+    courseTitle, 100, DASHBOARD_TEXTS.statusCompleted,
+  );
 });`,
         nodes: [5],
         edges: ["edge-3-6", "edge-6-4", "edge-6-5", "edge-6-7"]
       },
       {
-        title: "Teardown, авто-очистка и отчёт",
-        files: "fixtures/index.ts · fixtures/console.ts · playwright-report/",
-        desc: "По завершении каждого теста (успешного или упавшего) срабатывает очистка и финальные проверки.",
+        title: "Teardown, кэш CI и публикация отчёта",
+        files: "tests/fixtures/apiFixtures.ts · .github/workflows/playwright.yml",
+        desc: "После теста срабатывает LIFO-очистка курсов, закрытие API-контекстов, проверка консоли; в CI кэшируется Chromium и публикуется отчёт на GitHub Pages.",
         bullets: [
-          "courseCleanup удаляет все созданные курсы в обратном порядке (DELETE /api/courses/:id)",
-          "API-контексты (guestApi, adminApi, studentApi) закрываются через ctx.dispose()",
-          "consoleErrors проверяет, что не было неожиданных ошибок в консоли браузера",
-          "Playwright формирует HTML-отчёт (npm run report) и вложения при сбоях"
+          "courseCleanup удаляет курсы через DELETE /api/courses/:id даже при падении теста",
+          "CI кэширует npm и ~/.cache/ms-playwright через actions/cache@v4",
+          "publish-report деплоит HTML-отчёт в GitHub Pages на каждый push в main"
         ],
-        code: `// fixtures/index.ts (teardown courseCleanup)
-for (const id of [...courseIds].reverse()) {
+        code: `for (const id of [...courseIds].reverse()) {
   await adminApi.deleteCourse(id);
 }`,
         nodes: [6, 3],
@@ -608,28 +485,27 @@ for (const id of [...courseIds].reverse()) {
     ];
 
     const TESTS = [
-      { id: "E2E-0001", file: "auth.spec.ts", role: "Гость", desc: "Регистрация студента, empty state на /dashboard и атрибуты httpOnly cookie dojo_session", fixtures: "signUpPage, dashboardPage", tags: ["@smoke", "@auth"] },
-      { id: "E2E-0002", file: "auth.spec.ts", role: "Гость", desc: "Запрет регистрации с уже существующим email (HTTP 409)", fixtures: "signUpPage", tags: ["@negative", "@auth"] },
-      { id: "E2E-0003", file: "auth.spec.ts", role: "Гость", desc: "DDT: отклонение некорректного формата email (клиент/сервер 400)", fixtures: "signUpPage", tags: ["@ddt", "@negative"] },
-      { id: "E2E-0004", file: "auth.spec.ts", role: "Гость", desc: "DDT: отклонение пароля короче 8 символов", fixtures: "signUpPage", tags: ["@ddt", "@negative"] },
-      { id: "E2E-0005", file: "auth.spec.ts", role: "Гость → Студент", desc: "Сидинг через guestApi, вход, сохранение сессии после reload, выход и защита /dashboard", fixtures: "guestApi, signInPage, dashboardPage", tags: ["@smoke", "@auth"] },
-      { id: "E2E-0006", file: "auth.spec.ts", role: "Гость", desc: "Ошибка входа при неверных учётных данных (HTTP 401)", fixtures: "signInPage", tags: ["@negative", "@auth"] },
-      { id: "E2E-0007", file: "auth.spec.ts", role: "Студент", desc: "Изоляция ролей: скрытая ссылка админки, редирект с /admin/courses, 403 на POST /api/courses", fixtures: "dashboardPage, adminCoursesPage, browserApi", tags: ["@roles", "@security"] },
-      { id: "E2E-0008", file: "courses.spec.ts", role: "Админ", desc: "Полный CRUD курса: черновик (404) → публикация и переименование (200) → удаление с confirm", fixtures: "adminCoursesPage, adminCourseDetailPage, guestApi, courseCleanup", tags: ["@courses", "@crud"] },
-      { id: "E2E-0009", file: "courses.spec.ts", role: "Гость", desc: "Поиск и фильтр по категории в каталоге, проверка empty state и сброс фильтров", fixtures: "coursesPage", tags: ["@courses", "@search"] },
-      { id: "E2E-0010", file: "learning.spec.ts", role: "Студент", desc: "Порядок опубликованных глав, скрытие черновика, навигация вперёд/назад", fixtures: "adminApi, lessonPage, courseCleanup", tags: ["@chapters"] },
-      { id: "E2E-0011", file: "learning.spec.ts", role: "Админ + Student API", desc: "Выдача и отзыв доступа студенту: переключение статуса глав и файлов 403 ↔ 200", fixtures: "adminApi, studentApi, adminCourseDetailPage, courseCleanup", tags: ["@access", "@security"] },
-      { id: "E2E-0012", file: "learning.spec.ts", role: "Студент", desc: "Самозапись на курс, неверный → верный ответ в квизе и сохранение после reload", fixtures: "adminApi, courseDetailPage, lessonPage, courseCleanup", tags: ["@quiz"] },
-      { id: "E2E-0013", file: "practice.spec.ts", role: "Студент", desc: "JS-песочница: неверный результат, синтаксическая ошибка, таймаут бесконечного цикла (5с), прохождение", fixtures: "adminApi, lessonPage, courseCleanup", tags: ["@javascript"] },
-      { id: "E2E-0014", file: "practice.spec.ts", role: "Студент + Admin API", desc: "Правила завершения: чтение=0%, квиз + ДЗ → REVISION → повторная отправка → ACCEPTED = 100%", fixtures: "adminApi, lessonPage, dashboardPage, courseCleanup", tags: ["@homework", "@completion"] },
-      { id: "E2E-0015", file: "practice.spec.ts", role: "Админ", desc: "Загрузка файлов: запрет .exe и пустого файла (400), загрузка .txt и сверка скачанного содержимого", fixtures: "adminApi, adminCourseDetailPage, lessonPage, courseCleanup", tags: ["@files", "@validation"] },
+      { id: "E2E-0001", file: "e2e/auth/auth.spec.ts", role: "Гость", desc: "Регистрация студента, empty state на /dashboard и атрибуты httpOnly cookie dojo_session", fixtures: "signUpPage, dashboardPage", tags: ["@smoke", "@auth"] },
+      { id: "E2E-0002", file: "e2e/auth/auth.spec.ts", role: "Гость", desc: "Запрет регистрации с уже существующим email (HTTP 409)", fixtures: "signUpPage", tags: ["@negative", "@auth"] },
+      { id: "E2E-0003", file: "e2e/auth/auth.spec.ts", role: "Гость", desc: "DDT (sign-up.data.ts): отклонение некорректного формата email", fixtures: "signUpPage", tags: ["@ddt", "@negative"] },
+      { id: "E2E-0004", file: "e2e/auth/auth.spec.ts", role: "Гость", desc: "DDT (sign-up.data.ts): отклонение пароля короче 8 символов", fixtures: "signUpPage", tags: ["@ddt", "@negative"] },
+      { id: "E2E-0005", file: "e2e/auth/auth.spec.ts", role: "Гость → Студент", desc: "Сидинг через guestApi, вход, сохранение сессии после reload, выход и защита /dashboard", fixtures: "guestApi, signInPage, dashboardPage", tags: ["@smoke", "@auth"] },
+      { id: "E2E-0006", file: "e2e/auth/auth.spec.ts", role: "Гость", desc: "Ошибка входа при неверных учётных данных (HTTP 401)", fixtures: "signInPage", tags: ["@negative", "@auth"] },
+      { id: "E2E-0007", file: "e2e/auth/auth.spec.ts", role: "Студент", desc: "Изоляция ролей: скрытая ссылка админки, редирект с /admin/courses, 403 на POST /api/courses", fixtures: "dashboardPage, adminCoursesPage, browserApi", tags: ["@roles", "@security"] },
+      { id: "E2E-0008", file: "e2e/courses/courses.spec.ts", role: "Админ", desc: "Полный CRUD курса: черновик (404) → публикация и переименование (200) → удаление с confirm", fixtures: "adminCoursesPage, adminCourseDetailPage, guestApi, courseCleanup", tags: ["@courses", "@crud"] },
+      { id: "E2E-0009", file: "e2e/courses/courses.spec.ts", role: "Гость", desc: "Поиск и фильтр по категории в каталоге, проверка empty state и сброс фильтров", fixtures: "coursesPage", tags: ["@courses", "@search"] },
+      { id: "E2E-0010", file: "e2e/learning/learning.spec.ts", role: "Студент", desc: "Порядок опубликованных глав, скрытие черновика, навигация вперёд/назад", fixtures: "adminApi, lessonPage, courseCleanup", tags: ["@chapters"] },
+      { id: "E2E-0011", file: "e2e/learning/learning.spec.ts", role: "Админ + Student API", desc: "Выдача и отзыв доступа студенту: переключение статуса глав и файлов 403 ↔ 200", fixtures: "adminApi, studentApi, adminCourseDetailPage, courseCleanup", tags: ["@access", "@security"] },
+      { id: "E2E-0012", file: "e2e/learning/learning.spec.ts", role: "Студент", desc: "Самозапись на курс, неверный → верный ответ в QuizComponent и сохранение после reload", fixtures: "adminApi, courseDetailPage, lessonPage, courseCleanup", tags: ["@quiz"] },
+      { id: "E2E-0013", file: "e2e/practice/practice.spec.ts", role: "Студент", desc: "CodeExerciseComponent: неверный результат, синтаксическая ошибка, таймаут (5с), прохождение", fixtures: "adminApi, lessonPage, courseCleanup", tags: ["@javascript"] },
+      { id: "E2E-0014", file: "e2e/practice/practice.spec.ts", role: "Студент + Admin API", desc: "Правила завершения: чтение=0%, Quiz + HomeworkComponent → REVISION → resubmit → ACCEPTED = 100%", fixtures: "adminApi, lessonPage, dashboardPage, courseCleanup", tags: ["@homework", "@completion"] },
+      { id: "E2E-0015", file: "e2e/practice/practice.spec.ts", role: "Админ", desc: "Загрузка файлов: запрет .exe и пустого файла (400), загрузка .txt и сверка скачанного содержимого", fixtures: "adminApi, adminCourseDetailPage, lessonPage, courseCleanup", tags: ["@files", "@validation"] },
     ];
 
     let current = 0;
     let timer = null;
     let activeFileFilter = "all";
 
-    // Tabs
     document.querySelectorAll("[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-tab]").forEach((b) => b.classList.remove("active"));
@@ -639,14 +515,12 @@ for (const id of [...courseIds].reverse()) {
       });
     });
 
-    // Theme toggle
     document.getElementById("themeBtn").addEventListener("click", () => {
       const root = document.documentElement;
       const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       root.setAttribute("data-theme", next);
     });
 
-    // Pills
     const pillsWrap = document.getElementById("stepPills");
     STEPS.forEach((s, i) => {
       const b = document.createElement("button");
@@ -665,13 +539,9 @@ for (const id of [...courseIds].reverse()) {
       document.getElementById("stepFiles").textContent = s.files;
       document.getElementById("stepDesc").textContent = s.desc;
       document.getElementById("stepCode").textContent = s.code;
+      document.getElementById("stepBullets").innerHTML = s.bullets.map((item) => `<li>${item}</li>`).join("");
 
-      const ul = document.getElementById("stepBullets");
-      ul.innerHTML = s.bullets.map((item) => `<li>${item}</li>`).join("");
-
-      pillsWrap.querySelectorAll(".pill").forEach((p, idx) => {
-        p.classList.toggle("active", idx === current);
-      });
+      pillsWrap.querySelectorAll(".pill").forEach((p, idx) => p.classList.toggle("active", idx === current));
 
       document.querySelectorAll(".node-group").forEach((g) => {
         const idx = Number(g.dataset.step);
@@ -717,37 +587,19 @@ for (const id of [...courseIds].reverse()) {
       }
     }
 
-    document.getElementById("prevBtn").addEventListener("click", () => {
-      stopAuto();
-      current = (current - 1 + STEPS.length) % STEPS.length;
-      renderStep();
-    });
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      stopAuto();
-      current = (current + 1) % STEPS.length;
-      renderStep();
-    });
+    document.getElementById("prevBtn").addEventListener("click", () => { stopAuto(); current = (current - 1 + STEPS.length) % STEPS.length; renderStep(); });
+    document.getElementById("nextBtn").addEventListener("click", () => { stopAuto(); current = (current + 1) % STEPS.length; renderStep(); });
     document.getElementById("playBtn").addEventListener("click", () => {
-      if (timer) {
-        stopAuto();
-      } else {
+      if (timer) { stopAuto(); } else {
         document.getElementById("playBtn").textContent = "⏸ Пауза";
-        timer = setInterval(() => {
-          current = (current + 1) % STEPS.length;
-          renderStep();
-        }, 3000);
+        timer = setInterval(() => { current = (current + 1) % STEPS.length; renderStep(); }, 3000);
       }
     });
     document.querySelectorAll(".node-group").forEach((g) => {
-      g.addEventListener("click", () => {
-        stopAuto();
-        current = Number(g.dataset.step);
-        renderStep();
-      });
+      g.addEventListener("click", () => { stopAuto(); current = Number(g.dataset.step); renderStep(); });
     });
 
-    // Tests table
-    const files = ["all", "auth.spec.ts", "courses.spec.ts", "learning.spec.ts", "practice.spec.ts"];
+    const files = ["all", "e2e/auth/auth.spec.ts", "e2e/courses/courses.spec.ts", "e2e/learning/learning.spec.ts", "e2e/practice/practice.spec.ts"];
     const filterWrap = document.getElementById("testFilters");
     function renderTests() {
       filterWrap.innerHTML = "";
@@ -755,11 +607,10 @@ for (const id of [...courseIds].reverse()) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn" + (activeFileFilter === f ? " active" : "");
-        b.textContent = f === "all" ? `Все (${TESTS.length})` : f;
+        b.textContent = f === "all" ? `Все (${TESTS.length})` : f.replace("e2e/", "");
         b.addEventListener("click", () => { activeFileFilter = f; renderTests(); });
         filterWrap.appendChild(b);
       });
-
       const list = activeFileFilter === "all" ? TESTS : TESTS.filter((t) => t.file === activeFileFilter);
       document.getElementById("testsBody").innerHTML = list.map((t) => `
         <tr>

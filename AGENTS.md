@@ -4,7 +4,7 @@ This file provides guidance for AI coding agents and engineers working in **dojo
 
 ## What This Is
 
-Playwright + TypeScript end-to-end test automation framework for **Dojo LMS Lite**, structured with clean separation between application abstractions (`app/`) and test suites (`tests/`). When `BASE_URL` is not set and `../dojo.lms.lite` (or `APP_DIR`) has a standalone build, `playwright.config.ts` automatically starts `scripts/e2e-server.mjs` via `webServer` on `http://127.0.0.1:3106` with a fresh seeded SQLite database; otherwise it targets `BASE_URL` (default `http://localhost:3000`). Tests run sequentially (`workers: 1`, `fullyParallel: false`).
+Playwright + TypeScript end-to-end test automation framework for **Dojo LMS Lite**, structured with clean separation between application abstractions (`app/`) and test suites (`tests/`). When `BASE_URL` is not set and `../dojo.lms.lite` (or `APP_DIR`) has a standalone build, `playwright.config.ts` automatically starts `scripts/e2e-server.mjs` via `webServer` on `http://127.0.0.1:3106` with a fresh seeded SQLite database; otherwise it targets `BASE_URL` (default `http://localhost:3000`). Tests run in parallel locally (`fullyParallel: true`, `workers: 2`) and sequentially in CI (`workers: 1`).
 
 ## Commands
 
@@ -45,7 +45,7 @@ app/
 ├── config/
 │   └── env.ts                    # Centralized env config (@config)
 ├── ui/
-│   ├── components/               # BaseComponent + HeaderComponent (actions + locators) (@components)
+│   ├── components/               # BaseComponent + Header, Quiz, CodeExercise, Homework components (@components)
 │   ├── modals/                   # ConfirmDialog + barrel
 │   ├── pages/                    # BaseLocator, BasePage + folder per page (<Name>Page.ts, Locators.ts, Texts.ts) (@pages)
 │   └── texts.ts                  # Central barrel of all UI texts (@texts)

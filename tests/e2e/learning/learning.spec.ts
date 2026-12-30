@@ -139,11 +139,11 @@ test.describe("Chapters, Access Control & Quiz", () => {
         });
 
         await test.step("Submit wrong answer, retry with correct answer, and confirm persistence after reload", async () => {
-          await lessonPage.submitQuiz(sampleQuiz.wrongOption, false);
-          await lessonPage.submitQuiz(sampleQuiz.correctOption, true);
+          await lessonPage.quiz.submit(sampleQuiz.wrongOption, false);
+          await lessonPage.quiz.submit(sampleQuiz.correctOption, true);
           await lessonPage.reload();
           await lessonPage.openExercises();
-          await lessonPage.expectExercisePassed();
+          await lessonPage.quiz.expectPassed();
         });
       },
     );

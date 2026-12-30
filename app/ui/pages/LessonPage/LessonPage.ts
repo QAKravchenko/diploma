@@ -1,15 +1,26 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
+import {
+  CodeExerciseComponent,
+  HomeworkComponent,
+  QuizComponent,
+} from "../../components";
 import { BasePage } from "../BasePage";
 import { LessonPageLocators } from "./LessonPageLocators";
 import { LESSON_TEXTS } from "./LessonPageTexts";
 
 export class LessonPage extends BasePage {
   private readonly locators: LessonPageLocators;
+  readonly quiz: QuizComponent;
+  readonly codeExercise: CodeExerciseComponent;
+  readonly homework: HomeworkComponent;
 
   constructor(page: Page) {
     super(page, "/learn");
     this.locators = new LessonPageLocators(page);
+    this.quiz = new QuizComponent(this.locators.exercisePanel, page);
+    this.codeExercise = new CodeExerciseComponent(this.locators.exercisePanel);
+    this.homework = new HomeworkComponent(this.locators.homeworkRoot);
   }
 
   async openLesson(courseId: string, chapterId: string): Promise<void> {
@@ -58,82 +69,7 @@ export class LessonPage extends BasePage {
     await this.locators.homeworkTab.click();
   }
 
-  async submitQuiz(optionLabel: string, expectPass: boolean): Promise<void> {
-    await this.page.getByLabel(optionLabel, { exact: true }).check();
-
-    const responsePromise = this.page.waitForResponse(
-      (res) =>
-        /\/exercises\/[^/]+\/attempt$/.test(res.url()) &&
-        res.request().method() === "POST",
-    );
-    await this.locators.quizCheckButton.click();
-    const res = await responsePromise;
-    expect(res.status()).toBe(200);
-    expect(((await res.json()) as { passed: boolean }).passed).toBe(expectPass);
-
-    const expectedText = expectPass
-      ? LESSON_TEXTS.quizCorrectMessage
-      : LESSON_TEXTS.quizWrongMessage;
-    await expect(
-      this.page.getByText(expectedText, { exact: true }),
-    ).toBeVisible();
-  }
-
-  async expectExercisePassed(): Promise<void> {
-    await expect(
-      this.page
-        .locator("article.panel")
-        .getByText(LESSON_TEXTS.exercisePassedBadge, { exact: true }),
-    ).toBeVisible();
-  }
-
-  async runJavaScript(
-    code: string,
-    outcome: "pass" | "wrong" | "syntax-error" | "timeout",
-  ): Promise<void> {
-    await this.locators.codeTextarea.fill(code);
-    await this.locators.runCodeButton.click();
-
-    if (outcome === "pass") {
-      await expect(this.locators.codeResults).toContainText("✓ Тест 3");
-    } else if (outcome === "wrong") {
-      await expect(this.locators.codeResults).toContainText("✗ Тест 1");
-    } else if (outcome === "timeout") {
-      await expect(this.locators.exerciseAlert).toHaveText(
-        LESSON_TEXTS.jsTimeoutError,
-        { timeout: 10_000 },
-      );
-    } else {
-      await expect(this.locators.exerciseAlert).toBeVisible();
-    }
-  }
-
-  async submitHomework(content: string, resubmit = false): Promise<void> {
-    await this.locators.homeworkInput.fill(content);
-    const label = resubmit ? "Надіслати повторно" : "Надіслати роботу";
-    await this.page.getByRole("button", { name: label, exact: true }).click();
-    await expect(this.locators.homeworkPanel).toContainText(
-      LESSON_TEXTS.homeworkPendingStatus,
-    );
-  }
-
-  async expectHomeworkRevision(feedback: string): Promise<void> {
-    await expect(this.locators.homeworkPanel).toContainText(
-      LESSON_TEXTS.homeworkRevisionStatus,
-    );
-    await expect(this.locators.homeworkPanel).toContainText(feedback);
-  }
-
-  async expectHomeworkAccepted(): Promise<void> {
-    await expect(this.locators.homeworkPanel).toContainText(
-      LESSON_TEXTS.homeworkAcceptedStatus,
-    );
-    await expect(
-      this.page.getByText(LESSON_TEXTS.homeworkAcceptedBadge, { exact: true }),
-    ).toBeVisible();
-  }
-
-  async downloadFileAndVerify(
+  async expectDownloadedFileContent(
     fileName: string,
     expectedContent: string,
   ): Promise<void> {

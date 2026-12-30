@@ -10,13 +10,8 @@ export class LessonPageLocators extends BaseLocator {
   readonly markReadButton: Locator;
   readonly nextChapterLink: Locator;
   readonly prevChapterLink: Locator;
-  readonly quizCheckButton: Locator;
-  readonly codeTextarea: Locator;
-  readonly runCodeButton: Locator;
-  readonly codeResults: Locator;
-  readonly exerciseAlert: Locator;
-  readonly homeworkInput: Locator;
-  readonly homeworkPanel: Locator;
+  readonly exercisePanel: Locator;
+  readonly homeworkRoot: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -39,24 +34,7 @@ export class LessonPageLocators extends BaseLocator {
       name: "← Попередній розділ",
       exact: true,
     });
-    this.quizCheckButton = page.getByRole("button", {
-      name: "Перевірити відповідь",
-      exact: true,
-    });
-    this.codeTextarea = page.getByRole("textbox", {
-      name: "JavaScript",
-      exact: true,
-    });
-    this.runCodeButton = page.getByRole("button", {
-      name: "Запустити тести",
-      exact: true,
-    });
-    this.codeResults = page.locator("pre.code-results");
-    this.exerciseAlert = page.locator("article.panel").getByRole("alert");
-    this.homeworkInput = page.getByRole("textbox", {
-      name: "Відповідь або посилання",
-      exact: true,
-    });
-    this.homeworkPanel = page.locator("#panel-homework .panel");
+    this.exercisePanel = page.locator("article.panel");
+    this.homeworkRoot = page.locator("#panel-homework");
   }
 }

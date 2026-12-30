@@ -4,10 +4,10 @@ import { env } from "@config";
 export default defineConfig({
   testDir: "./tests",
   testMatch: "**/*.spec.ts",
-  fullyParallel: false,
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: 1,
+  workers: process.env.CI ? 1 : 2,
   timeout: 45_000,
   expect: {
     timeout: 10_000,

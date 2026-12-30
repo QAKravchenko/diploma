@@ -37,17 +37,17 @@ test.describe("JavaScript Runner, Homework & Attachments", () => {
         await test.step("Run wrong solution, syntax error, infinite loop, and correct solution", async () => {
           await lessonPage.openLesson(courseId, chapterId);
           await lessonPage.openExercises();
-          await lessonPage.runJavaScript(sampleCode.wrongSolution, "wrong");
-          await lessonPage.runJavaScript(
+          await lessonPage.codeExercise.run(sampleCode.wrongSolution, "wrong");
+          await lessonPage.codeExercise.run(
             sampleCode.syntaxErrorSolution,
             "syntax-error",
           );
-          await lessonPage.runJavaScript(
+          await lessonPage.codeExercise.run(
             sampleCode.infiniteLoopSolution,
             "timeout",
           );
-          await lessonPage.runJavaScript(sampleCode.correctSolution, "pass");
-          await lessonPage.expectExercisePassed();
+          await lessonPage.codeExercise.run(sampleCode.correctSolution, "pass");
+          await lessonPage.codeExercise.expectPassed();
         });
       },
     );
@@ -94,17 +94,17 @@ test.describe("JavaScript Runner, Homework & Attachments", () => {
         await test.step("Pass quiz and submit initial homework", async () => {
           await lessonPage.openLesson(courseId, chapterId);
           await lessonPage.openExercises();
-          await lessonPage.submitQuiz(sampleQuiz.correctOption, true);
+          await lessonPage.quiz.submit(sampleQuiz.correctOption, true);
           await lessonPage.openHomework();
-          await lessonPage.submitHomework("Перша версія ДЗ");
+          await lessonPage.homework.submit("Перша версія ДЗ");
         });
 
         await test.step("Admin sends revision with feedback, student resubmits", async () => {
           await adminApi.reviewHomework(courseId, "REVISION", feedback);
           await lessonPage.reload();
           await lessonPage.openHomework();
-          await lessonPage.expectHomeworkRevision(feedback);
-          await lessonPage.submitHomework(
+          await lessonPage.homework.expectRevision(feedback);
+          await lessonPage.homework.submit(
             "Позитивний та негативний кейси",
             true,
           );
@@ -114,7 +114,7 @@ test.describe("JavaScript Runner, Homework & Attachments", () => {
           await adminApi.reviewHomework(courseId, "ACCEPTED", "Прийнято!");
           await lessonPage.reload();
           await lessonPage.openHomework();
-          await lessonPage.expectHomeworkAccepted();
+          await lessonPage.homework.expectAccepted();
           await dashboardPage.open();
           await dashboardPage.expectCourseProgress(
             courseTitle,
@@ -171,7 +171,7 @@ test.describe("JavaScript Runner, Homework & Attachments", () => {
         await test.step("Upload valid file and verify exact downloaded content", async () => {
           await adminCourseDetailPage.uploadFile(fileSamples.validTxt);
           await lessonPage.openLesson(courseId, chapterId);
-          await lessonPage.downloadFileAndVerify(
+          await lessonPage.expectDownloadedFileContent(
             fileSamples.validTxt.name,
             fileSamples.validTxt.content,
           );

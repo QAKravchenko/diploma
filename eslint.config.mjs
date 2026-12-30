@@ -37,7 +37,10 @@ export default tseslint.config(
     ...playwright.configs["flat/recommended"],
     rules: {
       ...playwright.configs["flat/recommended"].rules,
-      "playwright/expect-expect": "off",
+      "playwright/expect-expect": [
+        "warn",
+        { assertFunctionPatterns: ["^expect[A-Z]"] },
+      ],
       "playwright/no-conditional-in-test": "warn",
       "playwright/no-focused-test": "error",
       "playwright/no-skipped-test": "warn",

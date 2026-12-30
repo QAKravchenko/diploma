@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import type { APIRequest } from "@playwright/test";
 import { AuthController } from "@api";
@@ -36,19 +36,24 @@ export async function ensureAuthState(
         verifiedCache.add(filePath);
         return filePath;
       }
+    } catch {
+      // Ignore corrupt or concurrently replaced state files and re-authenticate
     } finally {
       await checkCtx.dispose();
     }
   }
 
   const loginCtx = await playwrightRequest.newContext({ baseURL });
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
   try {
     const auth = new AuthController(loginCtx, baseURL);
     await auth.signIn(user.email, user.password);
-    await loginCtx.storageState({ path: filePath });
+    await loginCtx.storageState({ path: tmpPath });
+    renameSync(tmpPath, filePath);
     verifiedCache.add(filePath);
     return filePath;
   } finally {
+    rmSync(tmpPath, { force: true });
     await loginCtx.dispose();
   }
 }

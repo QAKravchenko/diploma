@@ -1,3 +1,9 @@
 export { BaseComponent } from "./BaseComponent";
+export { CodeExerciseComponent } from "./CodeExerciseComponent/CodeExerciseComponent";
+export { CodeExerciseComponentLocators } from "./CodeExerciseComponent/CodeExerciseComponentLocators";
 export { HeaderComponent } from "./HeaderComponent/HeaderComponent";
 export { HeaderComponentLocators } from "./HeaderComponent/HeaderComponentLocators";
+export { HomeworkComponent } from "./HomeworkComponent/HomeworkComponent";
+export { HomeworkComponentLocators } from "./HomeworkComponent/HomeworkComponentLocators";
+export { QuizComponent } from "./QuizComponent/QuizComponent";
+export { QuizComponentLocators } from "./QuizComponent/QuizComponentLocators";

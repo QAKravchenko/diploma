@@ -1,23 +1,23 @@
 # Пошаговая инструкция: как работает код в проекте `dojo.lms.e2e`
 
 > **Визуальное объяснение работы кода и карта тестов:**
-> - [Интерактивная визуальная схема (открыть в браузере)](./architecture-visual.html) — пошаговый симулятор потока выполнения, схема фикстур/auth-кэша, карта Page Objects и интерактивный реестр всех 15 тестов.
-> - [Последовательность, шаги и зависимости всех 15 тестов (TESTS_EXECUTION_GUIDE.md)](./TESTS_EXECUTION_GUIDE.md) — подробный разбор того, что за чем запускается и от чего зависит каждый сценарий.
+> - [Интерактивная визуальная схема (открыть в браузере)](./architecture-visual.html) — пошаговый симулятор потока выполнения, схема фикстур/auth-кэша, карта Page Objects/компонентов и интерактивный реестр всех 15 тестов.
+> - [Последовательность, шаги и зависимости всех 15 тестов (TESTS_EXECUTION_GUIDE.md)](./TESTS_EXECUTION_GUIDE.md) — подробный разбор порядка запуска, жизненного цикла фикстур и всех 15 сценариев.
 
 ---
 
 ## Общая карта архитектуры
 
-Проект построен по слоистой архитектуре **Playwright + TypeScript**: тесты не содержат локаторов и прямых HTTP-вызовов — они читаются как бизнес-сценарии, а вся техническая логика разнесена по чётким слоям.
+Проект разделён на два верхнеуровневых корня — **`app/`** (абстракции приложения) и **`tests/`** (фикстуры, данные и сценарии), соединённые через 8 path-алиасов в [tsconfig.json](../tsconfig.json). Спеки не содержат локаторов и прямых HTTP-вызовов — они читаются как бизнес-сценарии, а ESLint запрещает импортировать `@pages` и `@components` напрямую в тестах.
 
 ```mermaid
 flowchart LR
-  A["1. Конфиг<br/>playwright.config.ts<br/>tsconfig.json"] --> B["2. Auth-кэш<br/>fixtures/auth.ts<br/>.auth/*.json"]
-  B --> C["3. Фикстуры + Console<br/>fixtures/index.ts<br/>fixtures/console.ts"]
-  C --> F["6. Тесты (15 E2E)<br/>tests/*.spec.ts"]
-  C --> D["4. API и Данные<br/>api/LmsApiClient.ts<br/>data/testData.ts"]
-  C --> E["5. Page Objects<br/>pages/BasePage.ts<br/>pages/*Page.ts"]
-  F -->|быстрый сидинг и проверки| D
+  A["1. Конфиг<br/>playwright.config.ts<br/>app/config/env.ts"] --> B["2. Auth-кэш<br/>app/utils/auth/storageState.ts<br/>tests/fixtures/authFixtures.ts"]
+  B --> C["3. Фикстуры + Console<br/>tests/fixtures/index.ts<br/>consoleFixtures.ts"]
+  C --> F["6. Тесты (15 E2E)<br/>tests/e2e/<domain>/*.spec.ts"]
+  C --> D["4. API и Данные<br/>app/api/* (@api)<br/>tests/data/* (@data)"]
+  C --> E["5. Page Objects + UI<br/>app/ui/pages/* (@pages)<br/>components/* · texts.ts"]
+  F -->|сидинг и проверки| D
   F -->|UI-шаги| E
   F --> G["7. Teardown и Отчёт<br/>courseCleanup + consoleErrors<br/>playwright-report/"]
   G -->|DELETE /api/courses/:id| D
@@ -25,245 +25,124 @@ flowchart LR
 
 ---
 
-## Жизненный цикл одного теста (шаг за шагом)
+## Жизненный цикл теста (шаг за шагом)
 
-Ниже — точный порядок того, что происходит от момента запуска `npm test` до появления HTML-отчёта.
+### Шаг 1. Конфигурация, окружение, алиасы и ESLint
 
-### Шаг 1. Конфигурация, алиасы и статические правила
-
-При запуске `npm test` (см. [package.json](../package.json)) выполняются настройки из трёх корневых файлов:
-
-1. **[playwright.config.ts](../playwright.config.ts)**:
-   - Считывает `BASE_URL` из переменной окружения (по умолчанию `http://localhost:3000`).
-   - Ищет все тесты по шаблону `tests/**/*.spec.ts`.
-   - Запускает браузер `Desktop Chrome` (Chromium) в **1 воркер** (`workers: 1`, `fullyParallel: false`), чтобы тесты с общей БД не конфликтовали между собой.
-   - Устанавливает таймауты: `45_000` мс на тест и `10_000` мс на `expect`.
-   - Включает `screenshot: "only-on-failure"`, `trace: "on-first-retry"` и `retries: 2` в CI.
-   - Формирует отчёты: в консоль (`list` локально / `github` в CI) и в папку `playwright-report/` (`html`).
-2. **[tsconfig.json](../tsconfig.json)**:
-   - Включён `strict: true`.
-   - Настроены удобные path-алиасы:
-     - `@fixtures` → `fixtures/index.ts`
-     - `@api` → `api/LmsApiClient.ts`
-     - `@data` → `data/testData.ts`
-     - `@pages/*` → `pages/*`
-3. **[eslint.config.mjs](../eslint.config.mjs)**:
-   - Запрещает `console.log` (`no-console: error`) и тип `any` (`@typescript-eslint/no-explicit-any: error`).
-   - В тестах запрещает нестабильные ожидания: `playwright/no-wait-for-timeout` и `playwright/no-networkidle`.
-   - Проверить проект целиком можно командой `npm run check` (`eslint . && tsc --noEmit`).
+1. **[app/config/env.ts](../app/config/env.ts)** (`@config`):
+   - Загружает `.env` (если файл существует) через `process.loadEnvFile(".env")`.
+   - Автоматически определяет, можно ли поднять локальный `../dojo.lms.lite` (или путь из `APP_DIR`) через `scripts/e2e-server.mjs` на `http://127.0.0.1:3106`.
+   - Экспортирует единый объект `env` (`BASE_URL`, `APP_DIR`, `CAN_START_LOCAL_APP`, `SEED_ADMIN_*`, `SEED_STUDENT_*`, `FAIL_ON_CONSOLE_ERRORS`).
+2. **[playwright.config.ts](../playwright.config.ts)**:
+   - Импортирует `env` из `@config`, запускает `webServer` автоматически при локальном прогоне (если не задан внешний `BASE_URL`).
+   - Включает `fullyParallel: true` и `workers: process.env.CI ? 1 : 2` (2 воркера локально для скорости, 1 в CI для стабильности).
+   - Таймауты: `45_000` мс на тест, `10_000` мс на `expect`; `trace: "retain-on-failure"`, `screenshot: "only-on-failure"`.
+3. **[tsconfig.json](../tsconfig.json)**:
+   - Строгий TypeScript (`strict: true`) + 8 алиасов: `@pages`, `@components`, `@texts`, `@api`, `@config`, `@utils`, `@fixtures`, `@data`.
+4. **[eslint.config.mjs](../eslint.config.mjs)** и `npm run check` (`eslint . --max-warnings 0 && tsc --noEmit`):
+   - Запрещает `console.log`, `any`, `waitForTimeout`, `networkidle`.
+   - Правило `playwright/expect-expect` с `assertFunctionPatterns: ["^expect[A-Z]"]` гарантирует наличие хотя бы одной проверки в каждом тесте.
+   - Правило `no-restricted-imports` запрещает тестам импортировать `@pages` или `@components` напрямую — только через `@fixtures` и `@texts`.
 
 ---
 
-### Шаг 2. API-авторизация и двухуровневый кэш сессий
+### Шаг 2. API-авторизация и атомарный кэш сессий
 
-Файл: **[fixtures/auth.ts](../fixtures/auth.ts)**
+Файлы: **[app/utils/auth/storageState.ts](../app/utils/auth/storageState.ts)** + **[tests/fixtures/authFixtures.ts](../tests/fixtures/authFixtures.ts)**
 
-Вместо того чтобы логиниться через UI-форму в начале каждого теста, в `test.describe` достаточно указать роль:
+В `test.describe` достаточно указать роль:
+```ts
+test.use({ userToLogin: adminUser }); // или studentUser
+```
+
+1. `authFixtures.ts` переопределяет встроенную фикстуру `storageState`. Если `userToLogin === null` — тест стартует гостем.
+2. `ensureAuthState()` проверяет `verifiedCache` в памяти и файл `.auth/<origin>__<email>.json` через `AuthController.isSessionActive()` (`GET /dashboard`, `maxRedirects: 0`).
+3. Если файл отсутствует или сессия устарела — логинится по API (`POST /api/auth/sign-in`), сохраняет `storageState` во временный `.tmp`-файл и атомарно переименовывает его (`renameSync`), чтобы параллельные воркеры не конфликтовали при записи.
+
+---
+
+### Шаг 3. Автоматический контроль ошибок консоли
+
+Файл: **[tests/fixtures/consoleFixtures.ts](../tests/fixtures/consoleFixtures.ts)**
+
+Фикстура `consoleErrors` (`{ auto: true }`) автоматически слушает `page.on("console")` (`error`) и `page.on("pageerror")` в каждом тесте:
+- Фильтрует ожидаемые ошибки через `ignoredConsoleErrors: RegExp[]` (используется в негативных 4xx-тестах).
+- При наличии ошибок прикладывает вложение `browser-console-errors` к отчёту и валит тест, если включён `failOnConsoleErrors` (по умолчанию `true`).
+
+---
+
+### Шаг 4. Модульные фикстуры (`mergeTests`)
+
+Папка: **[tests/fixtures/](../tests/fixtures/index.ts)** (`@fixtures`)
 
 ```ts
-test.use({ userToLogin: adminUser });   // или studentUser
+export const test = mergeTests(pagesTest, apiTest, authTest, consoleTest);
 ```
 
-Далее срабатывает фикстура `storageState` и функция `ensureAuthState()`:
-
-```mermaid
-sequenceDiagram
-  participant Test as Тест (describe)
-  participant Auth as fixtures/auth.ts
-  participant Cache as verifiedCache + .auth/*.json
-  participant API as LmsApiClient / Сервер
-
-  Test->>Auth: userToLogin = studentUser (или null)
-  alt userToLogin === null
-    Auth-->>Test: Пустой storageState (гость)
-  else Пользователь задан
-    Auth->>Cache: Есть в verifiedCache и на диске?
-    alt Да
-      Cache-->>Auth: Вернуть путь .auth/<origin>__<email>.json
-    else Есть файл на диске, но не проверен
-      Auth->>API: GET /dashboard (maxRedirects: 0)
-      alt Статус 200
-        Auth->>Cache: Добавить в verifiedCache
-      else Сессия истекла (не 200)
-        Auth->>API: POST /api/auth/sign-in
-        Auth->>Cache: Сохранить новый storageState в .auth/*.json
-      end
-    end
-    Auth-->>Test: Передать storageState в браузерный контекст
-  end
-```
-
-Результат:
-- Авторизация выполняется по API один раз и переиспользуется между тестами и запусками.
-- Разные стенды (`BASE_URL`) не мешают друг другу, потому что имя файла включает и `origin`, и `email`: `.auth/<safeOrigin>__<safeEmail>.json`.
+- **[pagesFixtures.ts](../tests/fixtures/pagesFixtures.ts)** — лениво создаёт 8 Page Objects (`signInPage`, `signUpPage`, `coursesPage`, `courseDetailPage`, `dashboardPage`, `lessonPage`, `adminCoursesPage`, `adminCourseDetailPage`).
+- **[apiFixtures.ts](../tests/fixtures/apiFixtures.ts)** — 4 API-клиента (`guestApi`, `browserApi`, `adminApi`, `studentApi`) с гарантированным `ctx.dispose()` в `finally` + LIFO-фикстура `courseCleanup(courseId)`.
+- **[authFixtures.ts](../tests/fixtures/authFixtures.ts)** и **[consoleFixtures.ts](../tests/fixtures/consoleFixtures.ts)** — авторизация и контроль консоли.
 
 ---
 
-### Шаг 3. Автоматический контроль ошибок консоли браузера
+### Шаг 5. Данные и генераторы уникальности
 
-Файл: **[fixtures/console.ts](../fixtures/console.ts)**
+Папки: **[tests/data/](../tests/data/index.ts)** (`@data`), **[app/utils/random/uniqueSuffix.ts](../app/utils/random/uniqueSuffix.ts)** (`@utils`) и **[tests/e2e/auth/sign-up.data.ts](../tests/e2e/auth/sign-up.data.ts)**
 
-Фикстура `consoleErrors` помечена флагом `{ auto: true }` — она запускается в **каждом тесте автоматически**, даже если тест не указывает её в аргументах:
-
-1. До выполнения тела теста подписывается на `page.on("console")` (собирает сообщения типа `"error"`) и `page.on("pageerror")` (неперехваченные исключения JS).
-2. После завершения теста отписывается от слушателей и фильтрует ошибки по опции `ignoredConsoleErrors: RegExp[]`.
-   - Например, в негативных тестах (`E2E-0002..0004`, `E2E-0006`, `E2E-0015`) ожидаемые HTTP-ошибки браузера (`400`, `401`, `409`) явно добавлены в `test.use({ ignoredConsoleErrors: [...] })`.
-3. Если были ошибки, прикрепляет вложение `browser-console-errors` к отчёту Playwright.
-4. Если `failOnConsoleErrors` включён (по умолчанию `true`; отключается через `FAIL_ON_CONSOLE_ERRORS=false`) и остались неигнорируемые ошибки — тест гарантированно падает.
+- `users.ts` — `adminUser`, `studentUser` (читают креды из `@config`) и фабрика `createUniqueUser()`.
+- `courses.ts` — `demoCourse` и `createCourseTitle()`.
+- `exercises.ts` — `sampleQuiz` и `sampleCode`.
+- `files.ts` — `fileSamples` (`validTxt`, `invalidExe`, `emptyTxt`) со ссылками на ошибки из `@texts`.
+- `tests/e2e/auth/sign-up.data.ts` — локальная DDT-таблица `invalidRegistrationCases` (`E2E-0003`, `E2E-0004`) рядом со спеком `auth.spec.ts`.
 
 ---
 
-### Шаг 4. Сборка всех фикстур (`mergeTests`)
+### Шаг 6. Доменные API-контроллеры и фасад
 
-Файл: **[fixtures/index.ts](../fixtures/index.ts)**
+Папка: **[app/api/](../app/api/index.ts)** (`@api`)
 
-Единая точка входа для всех тестов (`import { test } from "@fixtures"`):
-
-```ts
-export const test = mergeTests(appTest, authTest, consoleTest);
-```
-
-`appTest` лениво создаёт и внедряет в тест только те зависимости, которые указаны в параметрах функции `async ({ ... }) => {}`:
-
-| Категория | Фикстуры | Назначение |
-| --- | --- | --- |
-| **Page Objects (8 шт.)** | `signInPage`, `signUpPage`, `coursesPage`, `courseDetailPage`, `dashboardPage`, `lessonPage`, `adminCoursesPage`, `adminCourseDetailPage` | Обёртки над текущим `page` для UI-действий и проверок |
-| **API-клиенты (4 шт.)** | `guestApi`, `browserApi`, `adminApi`, `studentApi` | Анонимный контекст, контекст с cookies текущего браузера, авторизованный админ и авторизованный студент |
-| **Авто-очистка** | `courseCleanup` | Функция `courseCleanup(courseId)` запоминает созданные курсы и удаляет их в обратном порядке после завершения теста |
-
-> Важно: `guestApi`, `adminApi` и `studentApi` создают изолированные `APIRequestContext` и гарантированно закрывают их в `finally { await ctx.dispose(); }`.
+Каждый домен выделен в собственный контроллер поверх `APIRequestContext` (все мутации автоматически отправляют CSRF-заголовок `Origin`):
+- [AuthController.ts](../app/api/AuthController.ts) — `signIn`, `signUp`, `isSessionActive`.
+- [CourseController.ts](../app/api/CourseController.ts) — `createCourse`, `deleteCourse`, `grantAccess`, `expectCreateCourseForbidden`, `expectCoursePublicStatus`.
+- [ChapterController.ts](../app/api/ChapterController.ts) — `createChapter`, `expectChapterStatus`.
+- [ExerciseController.ts](../app/api/ExerciseController.ts) — `createQuiz`, `createCodeExercise`.
+- [AttachmentController.ts](../app/api/AttachmentController.ts) — `uploadFile`, `expectFileStatus`, `expectFileContent`.
+- [ReviewController.ts](../app/api/ReviewController.ts) — `reviewHomework` (`REVISION` / `ACCEPTED`).
+- [LmsApiClient.ts](../app/api/LmsApiClient.ts) — единый фасад, объединяющий все 6 контроллеров для удобного использования через фикстуры.
 
 ---
 
-### Шаг 5. Фабрики тестовых данных и DDT
+### Шаг 7. Page Object Model, композиция компонентов и `@texts`
 
-Файл: **[data/testData.ts](../data/testData.ts)**
+Папка: **[app/ui/](../app/ui/)**
 
-Здесь собраны все данные и генераторы, чтобы тесты оставались независимыми:
-
-- **Seed-аккаунты**: `adminUser` (`admin@dojo.test` / `SEED_ADMIN_*`) и `studentUser` (`student@dojo.test` / `SEED_STUDENT_*`).
-- **Демо-курс**: `demoCourse` (`"Перші кроки в автоматизації"`, категория `"Автоматизація"`).
-- **Генераторы уникальности**:
-  - `createUniqueUser(prefix)` — уникальный `email` на базе `Date.now()`, счётчика и случайного числа.
-  - `createCourseTitle(prefix)` — уникальное название курса.
-- **DDT-массив**: `invalidRegistrationCases` — набор негативных кейсов валидации регистрации (`E2E-0003` некорректный email, `E2E-0004` короткий пароль), по которому в `auth.spec.ts` генерируются тесты в цикле `.forEach(...)`.
-- **Учебные шаблоны**: `sampleQuiz` (вопрос + варианты + правильный индекс), `sampleCode` (функция `solve(a, b)`, 3 теста, неправильное решение, синтаксическая ошибка, бесконечный цикл, верное решение) и `fileSamples` (`validTxt`, `invalidExe`, `emptyTxt`).
-
----
-
-### Шаг 6. Единый API-клиент для сидинга, проверок и уборки
-
-Файл: **[api/LmsApiClient.ts](../api/LmsApiClient.ts)**
-
-Используется для трёх задач:
-1. **Быстрый сидинг (Setup)** — создаёт тестовые сущности за доли секунды вместо кликов по UI:
-   - `signIn`, `signUp`, `isSessionActive`
-   - `createCourse`, `createChapter`, `createQuiz`, `createCodeExercise`
-   - `grantAccess`, `uploadFile`
-2. **Проверки прав и API-контрактов (Verification)**:
-   - `expectCreateCourseForbidden` — студент получает `403` на `POST /api/courses`.
-   - `expectCoursePublicStatus` — черновик возвращает `404`, опубликованный курс — `200`.
-   - `expectChapterStatus`, `expectFileStatus`, `expectFileContent` — проверка изоляции приватных глав и вложений (`403` ↔ `200`, заголовок `content-disposition: attachment;`, точное содержимое).
-   - `reviewHomework` — получает ID сабмита со страницы `/admin/courses/:id` и отправляет `PATCH /api/courses/:id/reviews/:submissionId` со статусом `"REVISION"` или `"ACCEPTED"`.
-3. **Очистка (Cleanup)**:
-   - `deleteCourse` — удаляет курс (`DELETE /api/courses/:id`), допускает статусы `200` и `404` (идемпотентность, если курс уже удалил сам тест).
-
-> Все мутирующие запросы (`POST`, `PATCH`, `DELETE`) автоматически отправляют заголовок `{ Origin: this.origin }`, чтобы проходить CSRF-защиту приложения.
+- **Компоненты (`app/ui/components/`, `@components`):** наследуют [BaseComponent.ts](../app/ui/components/BaseComponent.ts) (`root: Locator`), каждый со своим `*Locators.ts` (и `*Texts.ts`):
+  - [HeaderComponent](../app/ui/components/HeaderComponent/HeaderComponent.ts) — встроен в `BasePage` (доступен на каждой странице через `page.header`).
+  - [QuizComponent](../app/ui/components/QuizComponent/QuizComponent.ts) — квизы внутри `LessonPage` (`lessonPage.quiz`).
+  - [CodeExerciseComponent](../app/ui/components/CodeExerciseComponent/CodeExerciseComponent.ts) — JS-раннер внутри `LessonPage` (`lessonPage.codeExercise`).
+  - [HomeworkComponent](../app/ui/components/HomeworkComponent/HomeworkComponent.ts) — ДЗ и статусы ревью внутри `LessonPage` (`lessonPage.homework`).
+- **Модалки (`app/ui/modals/`):** [ConfirmDialog.ts](../app/ui/modals/ConfirmDialog.ts) — перехват нативных `window.confirm` через `acceptDuring(action, expectedText)`.
+- **Страницы (`app/ui/pages/`, `@pages`):** [BaseLocator.ts](../app/ui/pages/BaseLocator.ts), [BasePage.ts](../app/ui/pages/BasePage.ts) и 8 доменных папок (`SignInPage/`, `SignUpPage/`, `CoursesPage/`, `CourseDetailPage/`, `DashboardPage/`, `LessonPage/`, `AdminCoursesPage/`, `AdminCourseDetailPage/`), разделённых на `*Page.ts` (действия + `expect*`), `*PageLocators.ts` и `*PageTexts.ts`.
+- **UI-тексты (`@texts`):** [app/ui/texts.ts](../app/ui/texts.ts) реэкспортирует все константы текстов, чтобы при изменении формулировки в LMS править её в одном месте.
 
 ---
 
-### Шаг 7. Page Object Model, компоненты и модалки
+### Шаг 8. Доменные E2E-спеки (15 кейсов)
 
-Папка: **[pages/](../pages/)** (все классы строго на TypeScript, по одному файлу на страницу)
+Папка: **[tests/e2e/](../tests/e2e/)**
 
-- **[pages/BasePage.ts](../pages/BasePage.ts)** — абстрактный базовый класс для всех страниц:
-  - Содержит композиционный компонент `this.header = new Header(page)`.
-  - Предоставляет общие методы `open()`, `reload()`.
-  - Проверяет безопасность cookies: `expectSessionCookieAttributes()` (наличие `dojo_session`, `httpOnly: true`, `sameSite: "Lax"`, длина токена `> 30`) и `expectNoSessionCookie()`.
-- **[pages/components/Header.ts](../pages/components/Header.ts)** — проверка имени вошедшего пользователя (`.username`), скрытие ссылки «Керування курсами» для студента, выход через `POST /api/auth/sign-out` с ожиданием редиректа на `/sign-in`.
-- **[pages/modals/ConfirmDialog.ts](../pages/modals/ConfirmDialog.ts)** — метод `acceptDuring(action, expectedText)` вешает `page.once("dialog", ...)` до клика, принимает нативный `window.confirm`, проверяет, что диалог действительно показался и содержит нужный текст.
-- **8 Page Object классов**:
-  1. [SignInPage.ts](../pages/SignInPage.ts) (`/sign-in`) — успешный вход (200 → `/dashboard`) и ошибка (401 + alert).
-  2. [SignUpPage.ts](../pages/SignUpPage.ts) (`/sign-up`) — регистрация (201), дубликат (409), а в `submitInvalidCase()` умная ветка: сначала проверяет HTML5 `form.checkValidity()`, и если браузер пропускает форму — ждёт серверный `400`.
-  3. [CoursesPage.ts](../pages/CoursesPage.ts) (`/courses`) — фильтрация по запросу/категории, сброс, проверка карточек и пустого состояния.
-  4. [CourseDetailPage.ts](../pages/CourseDetailPage.ts) (`/courses/:id`) — запись на курс (`POST .../enroll`) и переход к уроку.
-  5. [DashboardPage.ts](../pages/DashboardPage.ts) (`/dashboard`) — проверка приветствия, empty state и прогресса курса (`0%` / `100%`, статус `"У процесі"` / `"Завершено"`).
-  6. [LessonPage.ts](../pages/LessonPage.ts) (`/learn/:courseId/:chapterId`) — сайдбар глав, переключение вперёд/назад, отметка конспекта прочитанным, квиз (`POST .../attempt`), JS-раннер (`pass` / `wrong` / `syntax-error` / `timeout`), отправка и повторная отправка ДЗ, скачивание вложения с проверкой имени и содержимого файла на диске.
-  7. [AdminCoursesPage.ts](../pages/AdminCoursesPage.ts) (`/admin/courses`) — создание курса (201 + возврат `id` + проверка URL) и проверка удаления из списка.
-  8. [AdminCourseDetailPage.ts](../pages/AdminCourseDetailPage.ts) (`/admin/courses/:id`) — редактирование/публикация курса, изменение порядка глав, добавление/отзыв студента через `ConfirmDialog`, загрузка валидных (201) и невалидных (400) файлов, удаление курса.
+1. **[tests/e2e/auth/auth.spec.ts](../tests/e2e/auth/auth.spec.ts)** (`E2E-0001` – `E2E-0007`) + [sign-up.data.ts](../tests/e2e/auth/sign-up.data.ts)
+2. **[tests/e2e/courses/courses.spec.ts](../tests/e2e/courses/courses.spec.ts)** (`E2E-0008` – `E2E-0009`)
+3. **[tests/e2e/learning/learning.spec.ts](../tests/e2e/learning/learning.spec.ts)** (`E2E-0010` – `E2E-0012`)
+4. **[tests/e2e/practice/practice.spec.ts](../tests/e2e/practice/practice.spec.ts)** (`E2E-0013` – `E2E-0015`)
 
-**Главный паттерн синхронизации во всех Page Objects**:
-```ts
-// 1. Сначала запускаем ожидание сетевого ответа
-const responsePromise = this.page.waitForResponse(
-  (res) => res.url().includes("/api/auth/sign-in") && res.request().method() === "POST",
-);
-// 2. Затем выполняем клик
-await this.submitButton.click();
-// 3. Проверяем статус и итоговое состояние UI
-expect((await responsePromise).status()).toBe(200);
-```
-Это полностью исключает гонки (race conditions) и заменяет `waitForTimeout` / `networkidle`.
+Подробный пошаговый разбор каждого из 15 тестов см. в [TESTS_EXECUTION_GUIDE.md](./TESTS_EXECUTION_GUIDE.md).
 
 ---
 
-### Шаг 8. Тестовые спецификации (15 E2E-кейсов)
+### Шаг 9. Teardown, отчёты и CI/CD
 
-Все тесты находятся в папке **[tests/](../tests/)**, структурированы через `test.step(...)` и помечены тегами (`@smoke`, `@auth`, `@ddt`, `@security`, `@crud` и др.):
-
-1. **[tests/auth.spec.ts](../tests/auth.spec.ts)** (`E2E-0001` – `E2E-0007`):
-   - Регистрация нового студента + проверка `httpOnly` cookie (`E2E-0001`).
-   - Негативные проверки: дубликат email (`E2E-0002`) и DDT-валидация (`E2E-0003`, `E2E-0004`).
-   - Вход, сохранение сессии после `reload`, выход и редирект гостя с `/dashboard` (`E2E-0005`).
-   - Ошибка входа при неверном пароле (`E2E-0006`).
-   - Изоляция роли студента: скрытая ссылка в хедере, редирект с `/admin/courses`, `403` на `POST /api/courses` (`E2E-0007`).
-2. **[tests/courses.spec.ts](../tests/courses.spec.ts)** (`E2E-0008` – `E2E-0009`):
-   - Полный CRUD курса админом: черновик (`404` в публичном API) → публикация и переименование (`200`) → удаление через `ConfirmDialog` (`E2E-0008`).
-   - Поиск по названию и категории в каталоге, проверка empty state и сброс фильтров (`E2E-0009`).
-3. **[tests/learning.spec.ts](../tests/learning.spec.ts)** (`E2E-0010` – `E2E-0012`):
-   - Отображение только опубликованных глав в нужном порядке, скрытие черновика и навигация вперёд/назад (`E2E-0010`).
-   - Выдача и отзыв доступа студенту админом с API-проверкой переключения `403 → 200 → 403` на главу и файл (`E2E-0011`).
-   - Самозапись на курс, неверный ответ в квизе → верный ответ → сохранение прогресса после перезагрузки (`E2E-0012`).
-4. **[tests/practice.spec.ts](../tests/practice.spec.ts)** (`E2E-0013` – `E2E-0015`):
-   - JS-раннер: неверный вывод, синтаксическая ошибка, таймаут бесконечного цикла (5с), успешное прохождение (`E2E-0013`).
-   - Правила завершения курса: чтение конспекта оставляет `0%`, далее квиз + сдача ДЗ → `REVISION` от админа → повторная отправка → `ACCEPTED` → `100% ("Завершено")` (`E2E-0014`).
-   - Загрузка файлов: отклонение `.exe` и пустого `.txt` (`400`), загрузка валидного `.txt` и сверка точного содержимого скачанного файла (`E2E-0015`).
-
----
-
-### Шаг 9. Teardown, отчёты и CI-пайплайн
-
-1. **После каждого теста** (даже при падении шага):
-   - `courseCleanup` удаляет все зарегистрированные `courseId` в обратном порядке.
-   - `consoleErrors` проверяет накопленные ошибки консоли.
-   - `guestApi` / `adminApi` / `studentApi` освобождают свои HTTP-контексты.
-2. **Локальный просмотр отчёта**:
-   ```bash
-   npm run report
-   ```
-3. **CI/CD в GitHub Actions** (**[.github/workflows/playwright.yml](../.github/workflows/playwright.yml)**):
-   - Запускается на `push` в `main`, `pull_request` и вручную (`workflow_dispatch` с опциональным `base_url`).
-   - Шаги: `npm ci` → `npm run check` (ESLint + TypeScript) → установка Chromium → если `base_url` не задан, автоматически выкачивает и собирает `qa-senpai/dojo.lms.lite` в `_app/`, поднимает изолированный сервер на `http://127.0.0.1:3106` и ждёт `/api/health` → запускает `npx playwright test` → загружает `playwright-report/` и `test-results/` как артефакт на 30 дней.
-
----
-
-## Полезные команды
-
-| Команда | Что делает |
-| --- | --- |
-| `npm test` | Запуск всех E2E-тестов в headless Chromium |
-| `npm run test:headed` | Запуск с видимым окном браузера |
-| `npm run test:ui` | Интерактивный Playwright UI Mode |
-| `npx playwright test --grep @smoke` | Запуск только smoke-тестов |
-| `npm run check` | Проверка ESLint и TypeScript (`tsc --noEmit`) |
-| `npm run report` | Открыть последний HTML-отчёт |
-
----
-
-## Как добавить новый E2E-тест (короткий чеклист)
-
-1. При необходимости добавьте тестовые фабрики/константы в [data/testData.ts](../data/testData.ts).
-2. Если нужен новый API-метод для сидинга или проверки — добавьте его в [api/LmsApiClient.ts](../api/LmsApiClient.ts) (не забывая `headers: this.headers` для мутаций).
-3. Если появилась новая страница или действие UI — расширьте соответствующий класс в [pages/](../pages/) (наследуясь от `BasePage`, используя `waitForResponse` перед кликом) и при создании новой страницы зарегистрируйте её в [fixtures/index.ts](../fixtures/index.ts).
-4. Напишите тест в нужном файле [tests/](../tests/) с использованием `test.step(...)`, `test.use({ userToLogin: ... })` и `courseCleanup(courseId)`.
-5. Прогоните `npm run check` и `npm test`.
+- После каждого теста `courseCleanup` удаляет курсы в обратном порядке (`DELETE /api/courses/:id`), API-контексты закрываются, `consoleErrors` проверяет отсутствие JS-ошибок.
+- **[.github/workflows/playwright.yml](../.github/workflows/playwright.yml)**:
+  - Кэширует `npm` (`actions/setup-node@v4`) и Chromium (`~/.cache/ms-playwright` через `actions/cache@v4`).
+  - Запускает `npm run check` (`eslint . --max-warnings 0 && tsc --noEmit`), при отсутствии внешнего `base_url` поднимает изолированный `qa-senpai/dojo.lms.lite`, прогоняет `npx playwright test`, сохраняет `playwright-report` как артефакт и публикует HTML-отчёт в **GitHub Pages** (`publish-report`) на каждый `push` в `main`.

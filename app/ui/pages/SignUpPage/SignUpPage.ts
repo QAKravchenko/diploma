@@ -27,7 +27,7 @@ export class SignUpPage extends BasePage {
     await expect(this.page).toHaveURL(/\/dashboard$/);
   }
 
-  async registerExpectDuplicate(user: UserCredentials): Promise<void> {
+  async expectDuplicateRegistration(user: UserCredentials): Promise<void> {
     await this.locators.nameInput.fill(user.name);
     await this.locators.emailInput.fill(user.email);
     await this.locators.passwordInput.fill(user.password);
@@ -44,7 +44,9 @@ export class SignUpPage extends BasePage {
     );
   }
 
-  async submitInvalidCase(testCase: InvalidRegistrationCase): Promise<void> {
+  async expectInvalidRegistration(
+    testCase: InvalidRegistrationCase,
+  ): Promise<void> {
     await this.locators.nameInput.fill(testCase.name);
     await this.locators.emailInput.fill(testCase.email);
     await this.locators.passwordInput.fill(testCase.password);

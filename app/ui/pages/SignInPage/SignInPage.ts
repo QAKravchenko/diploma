@@ -27,7 +27,10 @@ export class SignInPage extends BasePage {
     await expect(this.page).toHaveURL(/\/dashboard$/);
   }
 
-  async signInExpectError(email: string, password: string): Promise<void> {
+  async expectInvalidCredentials(
+    email: string,
+    password: string,
+  ): Promise<void> {
     await this.locators.emailInput.fill(email);
     await this.locators.passwordInput.fill(password);
 

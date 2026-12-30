@@ -45,7 +45,7 @@ test.describe("Registration", () => {
         });
 
         await test.step("Submit duplicate email and verify 409 conflict", async () => {
-          await signUpPage.registerExpectDuplicate(duplicate);
+          await signUpPage.expectDuplicateRegistration(duplicate);
         });
       },
     );
@@ -60,7 +60,7 @@ test.describe("Registration", () => {
           });
 
           await test.step(`Submit invalid data (${testCase.id})`, async () => {
-            await signUpPage.submitInvalidCase(testCase);
+            await signUpPage.expectInvalidRegistration(testCase);
           });
         },
       );
@@ -107,7 +107,7 @@ test.describe("Sign-in, Session & Roles", () => {
       async ({ signInPage }) => {
         await test.step("Open sign-in page and submit wrong password", async () => {
           await signInPage.open();
-          await signInPage.signInExpectError(
+          await signInPage.expectInvalidCredentials(
             "nobody@dojo.test",
             "WrongPassword999!",
           );
